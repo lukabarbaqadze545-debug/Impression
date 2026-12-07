@@ -28,7 +28,7 @@ npm run dev
 
 ## უფასო ჰოსტინგი და ავტომატური განთავსება
 
-Netlify-ის Free გეგმაზე აირჩიეთ **Import an existing project → GitHub → Impression**, შემდეგ **Production branch → main**. პროექტის კონფიგურაცია `netlify.toml`-შია. `SITE_URL`-ში მიუთითეთ საბოლოო HTTPS მისამართი. საიდუმლო ცვლადები დაამატეთ Netlify-ის გარემოს პარამეტრებში. `main`-ზე მომდევნო ცვლილებები ავტომატურად ააწყობს ახალ ვერსიას.
+Netlify-ის Free გეგმაზე აირჩიეთ **Import an existing project → GitHub → Impression**, შემდეგ **Production branch → main**. პროექტის კონფიგურაცია `netlify.toml`-შია. `SITE_URL`-ში მიუთითეთ საბოლოო HTTPS მისამართი. Netlify-ის გარემოს პარამეტრებში `SITE_URL` ხელმისაწვდომი გახადეთ აგებისა და Functions-ისთვის. დაამატეთ `CONTACT_DEPLOYMENT=netlify` და სამი Resend-ის ცვლადი Functions-ისთვის. Turnstile-ის საჯარო გასაღები მიუთითეთ Builds-ისთვის, საიდუმლო გასაღები კი Functions-ისთვის. `main`-ზე მომდევნო ცვლილებები ავტომატურად ააწყობს ახალ ვერსიას.
 
 [Netlify-ის უფასო გეგმა](https://www.netlify.com/platform/) · [Next.js-ის მხარდაჭერა](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
 

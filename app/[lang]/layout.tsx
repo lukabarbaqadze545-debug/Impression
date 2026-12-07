@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Header from "@/components/Header";
+import Brand from "@/components/Brand";
+import Link from "next/link";
+import Motion from "@/components/Motion";
+import { locales, pick } from "@/lib/content";
+import "../globals.css";
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+export const dynamicParams = false;
+export const metadata: Metadata = {
+  icons: {
+    icon: { url: "/impression-icon.png", sizes: "96x96", type: "image/png" },
+  },
+};
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (lang !== "en" && lang !== "ka") notFound();
+  return (
+    <html lang={lang}>
+      <body>
+        <a className="skip" href="#main">
+          {pick(lang, "Skip to content", "ძირითად შინაარსზე გადასვლა")}
+        </a>
+        <Header lang={lang} />
+        {children}
+        <footer>
+          <div className="wrap footer-inner">
+            <Brand lang={lang} />
+            <Link href={"/" + lang + "/contact"}>{pick(lang, "Contact", "კონტაქტი")}</Link>
+            <a href="#main">
+              {pick(lang, "Back to top", "დასაწყისში დაბრუნება")} ↑
+            </a>
+          </div>
+        </footer>
+        <Motion />
+      </body>
+    </html>
+  );
+}

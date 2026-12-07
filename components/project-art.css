@@ -1,0 +1,172 @@
+.project-art {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1.85;
+  overflow: hidden;
+  container-type: inline-size;
+  text-align: left;
+  user-select: none;
+}
+.project-art--geo {
+  background: #a0ad94;
+  color: #283c2d;
+}
+.project-art__map,
+.project-art__field {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.project-art__map {
+  font-family: inherit;
+}
+.project-art__mapbrand,
+.project-art__aibrand {
+  position: absolute;
+  left: 4.6%;
+  top: 7.8%;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  line-height: 1;
+}
+.project-art__mapbrand {
+  padding: 0.53em 0.78em 0.52em 0.6em;
+  font-size: clamp(0.7rem, 2.6cqw, 1.35rem);
+  letter-spacing: -0.065em;
+  font-weight: 730;
+  color: #25372a;
+  background: #f3f2e1;
+  border-radius: 0.42em;
+  box-shadow: 0 2px 6px #20382420;
+}
+.project-art__mapbrand svg,
+.project-art__aibrand svg {
+  width: 1.32em;
+  height: 1.32em;
+}
+.project-art__scale {
+  position: absolute;
+  bottom: 7%;
+  right: 5%;
+  text-align: center;
+  padding: 0.46em 0.65em;
+  color: #203526;
+  background: #e7ecd6e6;
+  font:
+    550 clamp(0.55rem, 1.7cqw, 0.86rem)/1.2 ui-monospace,
+    monospace;
+}
+.project-art__scale i {
+  display: block;
+  width: 100%;
+  height: 0.42em;
+  margin-bottom: 0.35em;
+  border: solid currentColor;
+  border-width: 0 1px 1px;
+}
+.project-art__compass {
+  position: absolute;
+  top: 8%;
+  right: 4%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0.2em;
+  font:
+    700 clamp(0.6rem, 1.65cqw, 0.85rem)/1 ui-monospace,
+    monospace;
+  text-shadow: 0 0 4px #e2e8d7;
+}
+.project-art__compass i {
+  width: 0.8em;
+  height: 1.2em;
+  background: #27382c;
+  clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%);
+}
+.project-art--ai {
+  background: #0e1021;
+  color: #e8ebfb;
+}
+.project-art__terrain,
+.project-art__field {
+  object-fit: cover;
+}
+.project-art__field {
+  transition: transform 1.2s cubic-bezier(0.21, 0.77, 0.18, 0.98);
+}
+.project-art__aibrand {
+  font-size: clamp(0.7rem, 2.3cqw, 1.25rem);
+  font-weight: 650;
+  letter-spacing: 0.15em;
+}
+.project-art__aibrand svg {
+  color: #b9c7ff;
+}
+.project-art__terminal {
+  position: absolute;
+  bottom: 6%;
+  left: 4.8%;
+  color: #c1c7ea;
+  font:
+    400 clamp(0.55rem, 1.65cqw, 0.86rem)/1.45 ui-monospace,
+    monospace;
+}
+.project-art__terminal span {
+  display: block;
+}
+.project-art__terminal b {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+  color: #e6e8ff;
+  font-weight: 500;
+}
+.project-art__terminal em {
+  font-style: normal;
+  color: #899ad0;
+}
+.project-art__terminal i {
+  width: 0.42em;
+  height: 0.8em;
+  background: #9aa8ee;
+}
+.project-art__wave {
+  position: absolute;
+  right: 4.6%;
+  bottom: 7.4%;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0.7;
+}
+.project-art__wave i {
+  width: 1px;
+  background: #a3b8ef;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-art__route-dash {
+    animation: project-art-travel 12s linear infinite;
+  }
+  a:hover .project-art__field {
+    transform: scale(1.035);
+  }
+  .project-art__terminal i {
+    animation: project-art-blink 2.8s steps(1, end) infinite;
+  }
+}
+@keyframes project-art-travel {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes project-art-blink {
+  65% {
+    opacity: 0.12;
+  }
+}

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<title>IMPRESSION Reel</title>
+<style>
+@font-face{font-family:Georgian;src:url('./georgian.woff2');font-weight:100 900}
+@font-face{font-family:Inter;src:url('./inter.woff2');font-weight:100 900}
+:root{color:#eef7ff;background:#060d1b;font-family:Inter,Georgian,sans-serif;--accent:#6ae0ff}
+*{box-sizing:border-box}body{margin:0}.frame{width:1080px;height:1920px;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 62% 47%,#173865 0,#0b1a33 37%,#060d1b 75%)}
+.frame:before{content:"";position:absolute;inset:0;background:radial-gradient(#89bbff4c 1px,transparent 1.7px) 0 0/28px 28px;mask-image:radial-gradient(ellipse at center,#000 8%,#0009 52%,transparent 74%);pointer-events:none;z-index:-1}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}.scene.active{display:block}
+p,h1,h2,h3{margin:0}h1,h2{font-weight:650;letter-spacing:-.055em}
+.chrome{position:absolute;top:146px;left:88px;right:124px;display:flex;align-items:center;gap:16px;color:#c8e6ff;font-size:28px;letter-spacing:.15em;font-weight:630}
+.chrome img{width:63px;mix-blend-mode:screen;mask-image:radial-gradient(ellipse at center,#000 48%,transparent 90%)}
+.kicker{font-size:26px;font-weight:630;color:#80dfff;letter-spacing:.02em}.kicker:before{content:"";width:30px;height:3px;background:#71e1ff;display:inline-block;vertical-align:middle;margin-inline-end:14px}
+.start,.end{padding:0 126px 0 88px;text-align:left}.start h1{position:absolute;top:282px;font-size:92px;line-height:1.15;max-width:805px}
+.start h1 span,.end h1 span{color:#9ce6ff;display:block}
+.start .stamp{position:absolute;left:90px;bottom:309px;color:#c9dcf7;font-size:31px}
+.bigmark{width:790px;position:absolute;top:665px;left:112px;mix-blend-mode:screen;mask-image:radial-gradient(ellipse at center,#000 54%,transparent 84%)}
+.orbit{position:absolute;border:1px solid #66bcff58;border-radius:50%;width:940px;height:540px;top:728px;left:59px;transform:rotate(-28deg);box-shadow:0 0 100px #209cff27,inset 0 0 76px #11315b36}
+.top{position:absolute;left:88px;right:114px;top:282px}.top h2{margin-top:19px;font-size:64px;line-height:1.12}
+.device{padding:10px;background:#0c1524;border:1px solid #55779d;border-radius:26px;box-shadow:0 34px 85px #030812c9;overflow:hidden}
+.device img{display:block;width:100%;border-radius:15px}.browser{position:absolute;left:47px;width:970px;top:642px}.browser .bar{height:40px;display:flex;align-items:center;gap:8px;padding:0 14px}.browser .bar i{width:7px;height:7px;border-radius:50%;background:#629dcf80}
+.caption{position:absolute;bottom:305px;left:90px;right:142px;color:#b7cde8;font-size:34px;line-height:1.44}
+.caption strong{color:#f1f8ff}
+.product{position:absolute;top:626px;width:883px;left:69px;display:grid;gap:20px}
+.product .device{padding:7px;border-radius:19px}
+.product img{max-height:354px;object-fit:cover}.tag{display:block;color:#c6ddf8;font-size:26px;margin:14px 10px 4px}
+.tag em{font-size:20px;font-style:normal;color:#a3bddf;margin-left:14px}
+.phone{position:absolute;padding:10px;border:2px solid #789ccb;box-shadow:0 30px 75px #020611a0;background:#070b17;border-radius:35px;overflow:hidden}
+.phone img{display:block;width:100%;border-radius:25px}.phone-front{width:410px;left:101px;top:586px;transform:rotate(-5deg)}.phone-back{width:367px;left:552px;top:718px;transform:rotate(6deg)}
+.lab-window{position:absolute;top:646px;left:89px;width:838px}
+.sim{position:absolute;top:643px;left:88px;width:860px;background:#0b1b33df;border:1px solid #5275aa;border-radius:34px;padding:50px 51px 45px;color:#e9f3ff;box-shadow:0 45px 95px #0307119c}
+.sim h3{font-size:34px;line-height:1.36;font-weight:600}.sim .total{color:#b5c7e2;font-size:27px;margin:15px 0 44px}
+.row{margin-top:28px}.row p{display:flex;justify-content:space-between;align-items:baseline;color:#d9e7fc;font-size:26px}.row strong{font-size:51px;color:#e7f9ff;font-weight:620;letter-spacing:-.05em}
+.track{height:20px;border-radius:100px;margin-top:12px;background:#1a2d4a;overflow:hidden}.track i{height:100%;display:block;background:#6e95d9;border-radius:inherit}.row:nth-of-type(2) .track i{background:linear-gradient(90deg,#477af8,#70e9ff)}
+.sim-note{color:#afc6e4;font-size:24px;margin-top:35px;line-height:1.4}
+.end .sign{position:absolute;width:412px;left:287px;top:325px;mix-blend-mode:screen;mask-image:radial-gradient(ellipse at center,#000 50%,transparent 87%)}
+.end h1{position:absolute;top:724px;font-size:85px;line-height:1.15;max-width:840px}
+.end .brandname{position:absolute;top:1090px;font-size:40px;font-weight:640;color:#eaf6ff;letter-spacing:-.035em}
+.end .outro{position:absolute;top:1330px;max-width:780px;font-size:34px;line-height:1.48;color:#c4d8f3}
+.line{height:2px;position:absolute;bottom:241px;left:88px;right:135px;background:#729cc74a;pointer-events:none}.line i{height:2px;display:block;width:0;background:#76ddff}.flash{position:absolute;inset:0;background:#4aa5ff;opacity:0;pointer-events:none;mix-blend-mode:screen}
+</style>
+</head>
+<body>
+<div class="frame">
+  <section class="scene start">
+    <div class="chrome"><img src="./emblem.webp" alt="">IMPRESSION</div>
+    <div class="orbit"></div>
+    <img class="bigmark visual" src="./emblem.webp" alt="">
+    <h1 class="title">ბიზნესის მომავალი <span>დღეს იქმნება.</span></h1>
+    <p class="stamp">ციფრული პროდუქტები ბიზნესისთვის</p>
+  </section>
+  <section class="scene">
+    <div class="chrome"><img src="./emblem.webp" alt="">IMPRESSION</div>
+    <div class="top title"><p class="kicker">ვებსაიტი · დესკტოპი</p><h2>პირველი შთაბეჭდილება</h2></div>
+    <div class="browser device visual">
+      <div class="bar"><i></i><i></i><i></i></div><img id="desktop-view" src="./desktop.jpg" alt="">
+    </div>
+    <p class="caption">ინტერაქტიული <strong>3D სცენა</strong>, რომელიც მაუსის მოძრაობას ეხმაურება.</p>
+  </section>
+  <section class="scene">
+    <div class="chrome"><img src="./emblem.webp" alt="">IMPRESSION</div>
+    <div class="top title"><p class="kicker">პროექტები</p><h2>ორი განსხვავებული პროდუქტი</h2></div>
+    <div class="product visual">
+      <div class="device"><img src="./geo.jpg" alt=""><span class="tag">GeoRoute <em>მარშრუტების დაგეგმვა</em></span></div>
+      <div class="device"><img src="./partisano.jpg" alt=""><span class="tag">PARTISANO <em>განვითარების პროცესში</em></span></div>
+    </div>
+  </section>
+  <section class="scene">
+    <div class="chrome"><img src="./emblem.webp" alt="">IMPRESSION</div>
+    <div class="top title"><p class="kicker">ვებსაიტი · მობილური</p><h2>ინტერაქცია მცირე ეკრანზეც</h2></div>
+    <div class="visual">
+      <div class="phone phone-back"><img src="./mobile-contact.jpg" alt=""></div>
+      <div class="phone phone-front"><img src="./mobile.jpg" alt=""></div>
+    </div>
+  </section>
+  <section class="scene">
+    <div class="chrome"><img src="./emblem.webp" alt="">IMPRESSION</div>
+    <div class="top title"><p class="kicker">ინტერაქტიული ლაბორატორია</p><h2>მარშრუტი იცვლება არჩევანთან ერთად</h2></div>
+    <div class="device visual lab-window"><img id="lab-view" src="./lab-before.jpg" alt=""></div>
+    <p class="caption"><strong>გაჩერების შეცვლა</strong> მარშრუტსა და მონაკვეთების ჯამს თავიდან ითვლის.</p>
+  </section>
+  <section class="scene">
+    <div class="chrome"><img src="./emblem.webp" alt="">IMPRESSION</div>
+    <div class="top title"><p class="kicker">საილუსტრაციო სიმულაცია</p><h2>რას ცვლის უკეთესი კონვერსია?</h2></div>
+    <div class="sim visual">
+      <h3>შესყიდვის კონვერსია</h3><p class="total">1 000 ვიზიტი · ერთი და იგივე ტრაფიკი</p>
+      <div class="row"><p>საბაზისო სცენარი <strong>2.0%</strong></p><div class="track"><i style="width:62%"></i></div></div>
+      <div class="row"><p>შეცვლილი სცენარი <strong id="percent">2.0%</strong></p><div class="track"><i id="growth" style="width:62%"></i></div></div>
+      <p class="sim-note"><strong>20 → <span id="orders">20</span></strong> შეკვეთა. პირობითი მაგალითი და არა პროგნოზი.</p>
+    </div>
+  </section>
+  <section class="scene end">
+    <img class="sign visual" src="./emblem.webp" alt="">
+    <h1 class="title">ბიზნესის მომავალი <span>დღეს იქმნება.</span></h1>
+    <p class="brandname">შთაბეჭდილება — IMPRESSION</p>
+    <p class="outro">დამატებითი ინფორმაციისთვის ეწვიეთ ჩვენს ვებსაიტს. ბმული კომენტარებშია.</p>
+  </section>
+  <div class="line"><i></i></div><div class="flash"></div>
+</div>
+<script>
+const scenes = [...document.querySelectorAll('.scene')];
+const boundaries = [0, 4.5, 10.4, 15.15, 20.4, 25.05, 30.8, 38];
+const motionFrames = ['desktop.jpg', ...Array.from({length:8},(_,i)=>'motion-'+i+'.jpg')];
+for (const src of [...motionFrames,'lab-after.jpg']) { const img = new Image(); img.src = src; }
+let previous = -1;
+const timeLine = document.querySelector('.line i');
+const flash = document.querySelector('.flash');
+const progressValue = document.querySelector('#percent');
+const growth = document.querySelector('#growth');
+const orders = document.querySelector('#orders');
+const desktop = document.querySelector('#desktop-view');
+const lab = document.querySelector('#lab-view');
+const ease = n => 1 - (1 - Math.min(1,Math.max(0,n)))**3;
+window.drawFrame = time => {
+  const index = scenes.findIndex((_, i) => time < boundaries[i+1]);
+  if(index < 0) return;
+  if(previous !== index) {
+    scenes[previous]?.classList.remove('active');
+    scenes[index].classList.add('active');
+    previous = index;
+  }
+  const scene = scenes[index];
+  const elapsed = time - boundaries[index];
+  const span = boundaries[index+1] - boundaries[index];
+  const entrance = ease(elapsed/.69);
+  const exit = ease((span-elapsed)/.24);
+  const title = scene.querySelector('.title');
+  const visual = scene.querySelector('.visual');
+  scene.style.opacity = Math.min(1,.48+entrance) * Math.min(1,.62+exit);
+  title.style.transform='translateY('+Math.round(22*(1-entrance))+'px)';
+  visual.style.transform='translateY('+Math.round(28*(1-entrance)-elapsed*1.35)+'px) scale('+(1+elapsed*.007)+')';
+  timeLine.style.width=(100*time/38)+'%';
+  flash.style.opacity = index === 0 ? .12 * (1-entrance) : .23*(1-ease(elapsed/.23));
+  if(index === 1) {
+    const frame = elapsed < 1 ? 0 : Math.min(8, 1+Math.floor((elapsed-1)*2));
+    const src = motionFrames[frame];
+    if(desktop.getAttribute('src') !== src) desktop.src = src;
+  }
+  if(index === 4) lab.src = elapsed > 1.8 ? 'lab-after.jpg' : 'lab-before.jpg';
+  if(index === 5) {
+    const delta = ease((elapsed-1)/2.15);
+    progressValue.textContent = (2+.6*delta).toFixed(1)+'%';
+    orders.textContent = Math.round(20+6*delta);
+    growth.style.width = (62 + 21 * delta) + '%';
+  }
+};
+</script>
+</body>
+</html>
