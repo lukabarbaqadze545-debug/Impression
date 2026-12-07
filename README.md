@@ -1,0 +1,47 @@
+# IMPRESSION / შთაბეჭდილება
+
+ბიზნესის მომავალი დღეს იქმნება.
+
+ქართულ და ინგლისურ ენებზე ხელმისაწვდომი ვებსაიტი, პროექტების მიმოხილვებით, ინტერაქტიული 3D სცენით, ლაბორატორიითა და საკონტაქტო ფორმით.
+
+## ლოკალურად გაშვება
+
+საჭიროა Node.js 22.
+
+```bash
+npm ci
+npm run dev
+```
+
+გახსენით `http://localhost:3000/ka` ან `http://localhost:3000/en`. საკონტაქტო გვერდებია `/ka/contact` და `/en/contact`.
+
+## საკონტაქტო ფორმის ჩართვა
+
+1. Resend-ის უფასო გეგმაზე დაადასტურეთ გამომგზავნი დომენი. შექმენით API გასაღები მხოლოდ წერილების გაგზავნის უფლებით.
+2. სერვერის ცვლადებში განსაზღვრეთ `RESEND_API_KEY`, `INQUIRY_FROM` და `INQUIRY_TO`. ბოლო ველში ჩაწერეთ ის Gmail მისამართი, რომელზეც განაცხადები უნდა მიიღოთ.
+3. Cloudflare Turnstile-ის უფასო მართვის პანელში დაუშვით საიტის ჰოსტი. განსაზღვრეთ `NEXT_PUBLIC_TURNSTILE_SITE_KEY` build-ისთვის და `TURNSTILE_SECRET_KEY` სერვერისთვის.
+4. განათავსეთ განახლებული ვერსია და სატესტო განაცხადი გადაამოწმეთ Gmail-ის Inbox-სა და Spam-ში. UI მიღებას აჩვენებს მხოლოდ წერილის ID-ის დაბრუნების შემდეგ. Gmail-ში მიწოდება ცალკე დასადასტურებელია.
+
+ფორმას აქვს ველების სერვერული ვალიდაცია, მოთხოვნის ზომის ზღვარი, ფარული სპამ-ველი, Turnstile და თითო სერვერულ ინსტანციაზე სიხშირის შეზღუდვა. საიტი განაცხადებს მონაცემთა ბაზაში არ ინახავს. გაგზავნისას მონაცემებს Resend ამუშავებს. საკონტაქტო გვერდზე Facebook გამოჩნდება მხოლოდ `CONTACT_FACEBOOK_URL`-ის დაყენების შემდეგ. `CONTACT_PHONE` რეზერვშია და საჯაროდ არ ჩანს.
+
+[Resend-ის ტარიფები](https://resend.com/pricing) · [გამომგზავნი დომენის დადასტურება](https://resend.com/docs/dashboard/domains/introduction) · [Turnstile-ის კონფიგურაცია](https://developers.cloudflare.com/turnstile/get-started/)
+
+## უფასო ჰოსტინგი და ავტომატური განთავსება
+
+Netlify-ის Free გეგმაზე აირჩიეთ **Import an existing project → GitHub → Impression**, შემდეგ **Production branch → main**. პროექტის კონფიგურაცია `netlify.toml`-შია. `SITE_URL`-ში მიუთითეთ საბოლოო HTTPS მისამართი. საიდუმლო ცვლადები დაამატეთ Netlify-ის გარემოს პარამეტრებში. `main`-ზე მომდევნო ცვლილებები ავტომატურად ააწყობს ახალ ვერსიას.
+
+[Netlify-ის უფასო გეგმა](https://www.netlify.com/platform/) · [Next.js-ის მხარდაჭერა](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
+
+## შემოწმება
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npx playwright install chromium
+npm test
+```
+
+Playwright პორტზე 3180 ამოწმებს production build-ს. საკონტაქტო ტესტები იყენებს პროვაიდერების სატესტო პასუხებს და რეალურ ფოსტას არ აგზავნის.
+
+ვიდეოს ხელახლა ასაწყობად გაუშვით საიტი პორტზე 3000 და გამოიყენეთ `node scripts/render-reel.mjs`. საჭიროა Playwright-ის Chromium, Python 3 და FFmpeg. ვიდეო და მისი შუალედური ფაილები ინახება `artifacts/`-ში.
