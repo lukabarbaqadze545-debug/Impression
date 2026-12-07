@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { getServices } from "@/lib/content";
-import { budgetLabels, budgetValues, goalLabel, parseInquiry } from "@/lib/inquiry";
+import { budgetLabel, goalLabel, parseInquiry } from "@/lib/inquiry";
 export const runtime = "nodejs";
 const MAX_BYTES = 24576;
 const windowMs = 15 * 60 * 1000;
@@ -113,8 +113,7 @@ export async function POST(request: Request) {
       "Language: " + data.lang,
       "Service: " + service,
       "Goal: " + (goalLabel(data.goal, "en") || "—"),
-      "Budget (USD): " +
-        budgetLabels[budgetValues.findIndex((v) => v === data.budget)],
+      "Estimated budget: " + budgetLabel(data.budget, "en"),
       "Desired deadline: " + (data.deadline || "—"),
       "",
       data.description,

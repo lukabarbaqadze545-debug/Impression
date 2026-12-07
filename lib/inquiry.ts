@@ -1,18 +1,16 @@
 import { pick, serviceIds, type Lang } from "./content";
-export const budgetValues = [
-  "undecided",
-  "under5k",
-  "5k-15k",
-  "15k-50k",
-  "50k+",
+export const defaultBudget = "undecided";
+export const budgetOptions = [
+  { value: defaultBudget, en: "To be agreed", ka: "შევთანხმდებით" },
+  { value: "gel-2000", en: "Up to 2,000 GEL", ka: "2000 ლარამდე" },
+  { value: "gel-5000", en: "Up to 5,000 GEL", ka: "5000 ლარამდე" },
+  { value: "gel-15000", en: "Up to 15,000 GEL", ka: "15000 ლარამდე" },
 ] as const;
-export const budgetLabels = [
-  "To be discussed",
-  "Under $5,000",
-  "$5,000–15,000",
-  "$15,000–50,000",
-  "$50,000+",
-];
+
+export function budgetLabel(value: string, lang: Lang) {
+  return budgetOptions.find(option => option.value === value)?.[lang] ?? "";
+}
+
 export const goals = {
   inquiries: ["Receive more qualified inquiries", "მივიღოთ მეტი შესაბამისი განაცხადი"],
   journey: ["Simplify the customer journey", "გავუმარტივოთ მომხმარებელს არჩევა და შეკვეთა"],
@@ -102,7 +100,7 @@ export function parseInquiry(value: unknown): InquiryData | null {
     /[\u0000-\u001f]/u.test(name + company + email) ||
     website ||
     !serviceIds.some((v) => v === service) ||
-    !budgetValues.some((v) => v === budget)
+    !budgetOptions.some(option => option.value === budget)
   )
     return null;
   if (

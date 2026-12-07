@@ -1481,3 +1481,146 @@ body:has(.studio-view[open]) { overflow: hidden; }
   :lang(ka) .hero-copy h1 { font-size: clamp(2.48rem, 9.15vw, 4.5rem); }
   .contact-page h1 { font-size: clamp(2.75rem, 11vw, 4.8rem); }
 }
+
+.business-value {
+  background: #0b1427;
+  border-block: 1px solid #223655;
+}
+.business-value h2 {
+  max-width: 18ch;
+  font-size: clamp(2.1rem, 5vw, 5rem);
+}
+.business-value .eyebrow { color: #b6cdef; }
+.outcomes-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: #2d4263;
+  border: 1px solid #2d4263;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 32px 0;
+}
+.outcomes-comparison > div { padding: clamp(18px, 3vw, 40px); }
+.outcomes-before { background: #101b2c; }
+.outcomes-improved { background: #12274a; }
+.outcomes-comparison .eyebrow i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #9daad1;
+}
+.outcomes-improved .eyebrow i { background: var(--accent); }
+.outcomes-comparison ul { list-style: none; margin-top: 16px; }
+.outcomes-comparison li {
+  border-top: 1px solid #43628a78;
+  padding-block: 11px;
+  color: #dbe7f8;
+}
+.outcomes-improved li { color: #f2f7ff; }
+.conversion-study {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1fr);
+  color: #eaf4ff;
+  background: linear-gradient(145deg, #173056, #0c1a31);
+  border: 1px solid #4c6890;
+  border-radius: 8px;
+  padding: clamp(20px, 3.5vw, 48px);
+  gap: clamp(20px, 4vw, 60px);
+}
+.study-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .78rem;
+  color: #a7ddfb;
+}
+.study-caption i { width: 15px; height: 2px; background: var(--accent); }
+.conversion-study h3 {
+  font-size: clamp(1.5rem, 2.35vw, 2.8rem);
+  line-height: 1.24;
+  max-width: 20ch;
+  margin: .7rem 0 1.25rem;
+}
+.conversion-inputs label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: .7rem;
+  font-size: .9rem;
+  color: #d4e6fe;
+}
+.conversion-visit {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.conversion-inputs output { color: var(--accent); font-weight: 600; }
+.conversion-inputs input, .conversion-inputs select { width: 100%; }
+.conversion-inputs input { accent-color: var(--accent); }
+.conversion-inputs select {
+  margin-top: 6px;
+  color: #edf7ff;
+  background: #0a172c;
+  border: 1px solid #45648d;
+  border-radius: 5px;
+  padding: 8px;
+}
+.comparison-rate, .conversion-study dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.comparison-rate span, .conversion-study dt {
+  display: block;
+  font-size: .85rem;
+  color: #b7cced;
+}
+.comparison-rate strong {
+  display: block;
+  font-size: clamp(2.75rem, 5vw, 5rem);
+  line-height: 1.03;
+  letter-spacing: -.055em;
+}
+.comparison-rate > div + div strong, .conversion-study dd span { color: var(--accent); }
+.comparison-bars { display: grid; gap: 6px; margin: 15px 0; }
+.comparison-bars > div {
+  height: 8px;
+  background: #213955;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.comparison-bars i {
+  display: block;
+  height: 100%;
+  background: #86a6d9;
+  transition: width .25s ease-out;
+}
+.comparison-bars > div + div i { background: linear-gradient(90deg, #4f8bff, #6ee8ff); }
+.conversion-study dl { margin-block: 14px; }
+.conversion-study dd { margin: 3px 0 0; font-weight: 650; font-size: clamp(1rem, 1.7vw, 1.45rem); }
+.conversion-results > p { color: #adc3e3; font-size: .79rem; }
+.hero .intro { max-width: 42ch; }
+.stage { background: radial-gradient(ellipse at 50% 55%, #31559326, transparent 68%); }
+.contact-channels { margin-top: 22px; font-style: normal; }
+.contact-channels a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  color: #142d53;
+  max-width: 27rem;
+  padding: 11px 4px;
+  border-block-start: 1px solid #b7c4d9;
+}
+.contact-channels a:last-child { border-block-end: 1px solid #b7c4d9; }
+.contact-channels a:hover { background: #d9e6fa; }
+.contact-channels span { grid-column: 1; font-size: .75rem; color: #435775; }
+.contact-channels strong { grid-column: 1; font-size: .96rem; overflow-wrap: anywhere; min-width: 0; }
+.contact-channels i { grid-row: 1 / 3; grid-column: 2; color: #175fca; font-style: normal; }
+@media (max-width: 760px) {
+  .outcomes-comparison, .conversion-study { grid-template-columns: 1fr; }
+  .business-value h2 { font-size: clamp(2.1rem, 8.5vw, 3.35rem); }
+  .hero .hero-actions { flex-wrap: wrap; }
+}

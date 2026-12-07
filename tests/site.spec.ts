@@ -45,7 +45,7 @@ test("service selection and honest unconfigured email state", async ({
   await page.locator("[name=name]").fill("Integration Test");
   await page.locator("[name=email]").fill("qa@example.test");
   await page.locator("[name=company]").fill("Example studio");
-  await page.locator("[name=budget]").selectOption("5k-15k");
+  await page.locator("[name=budget]").selectOption("gel-5000");
   await page.locator("[name=deadline]").fill("2027-05-01");
   await page
     .locator("textarea[name=description]")
@@ -226,7 +226,9 @@ test("header actions, language switch at an anchor and return to top", async ({
   await expect(page).toHaveURL(/#main$/);
   await page.locator(".header .brand").click();
   await expect(page).toHaveURL(/\/ka$/);
-  await page.locator(".hero-rail a").click();
+  await page.locator(".hero-rail a[href='#outcomes']").click();
+  await expect(page).toHaveURL(/#outcomes$/);
+  await page.locator(".hero-rail a[href='#work']").click();
   await expect(page).toHaveURL(/#work$/);
   await page.locator(".header .brand").click();
   await expect(page).toHaveURL(/\/ka$/);
@@ -258,12 +260,20 @@ test("case goal carries through localization and a downloadable brief", async ({
   await page.locator("input[name=name]").fill("ტესტი");
   await page.locator("input[name=email]").fill("qa@example.test");
   await page.locator("textarea").fill("სატესტო განაცხადი ახალი ვებაპლიკაციის შესახებ.");
+  const budget = page.locator("select[name=budget]");
+  await expect(budget.locator("option")).toHaveText([
+    "შევთანხმდებით", "2000 ლარამდე", "5000 ლარამდე", "15000 ლარამდე",
+  ]);
+  await expect(budget).toHaveValue("undecided");
+  await budget.selectOption("gel-2000");
   const downloaded = page.waitForEvent("download");
   await page.getByRole("button", { name: "განაცხადის ჩამოტვირთვა" }).click();
   const brief = await downloaded;
   expect(brief.suggestedFilename()).toBe("impression-project-brief.txt");
   const { readFile } = await import("node:fs/promises");
-  expect(await readFile((await brief.path())!, "utf8")).toContain("გავუმარტივოთ მომხმარებელს");
+  const contents = await readFile((await brief.path())!, "utf8");
+  expect(contents).toContain("გავუმარტივოთ მომხმარებელს");
+  expect(contents).toContain("2000 ლარამდე");
   await expect(page.locator("textarea")).toHaveValue("სატესტო განაცხადი ახალი ვებაპლიკაციის შესახებ.");
 });
 
@@ -272,7 +282,9 @@ test("standalone Contact validates and submits the requested fields", async ({ p
   await expect(page.getByRole("heading", { name: "Contact." })).toBeVisible();
   const form = page.locator(".inquiry-form");
   await expect(form.getByLabel("Company website (optional)")).toBeVisible();
-  await expect(form.getByLabel("Estimated budget", { exact: false })).toHaveCount(0);
+  const budget = form.getByRole("combobox", { name: "Estimated budget (GEL)" });
+  await expect(budget).toHaveValue("undecided");
+  await budget.selectOption("gel-15000");
   await form.locator("input[name=name]").fill("Contact Test");
   await form.locator("input[name=company]").fill("Example Company");
   await form.locator("input[name=email]").fill("contact@example.test");
@@ -281,11 +293,27 @@ test("standalone Contact validates and submits the requested fields", async ({ p
   await form.locator("textarea").fill("We would like to discuss a company website.");
   await page.route("**/api/inquiry", async (route) => {
     expect(route.request().postDataJSON()).toMatchObject({
-      companyWebsite: "https://example.test", service: "websites", lang: "en",
+      companyWebsite: "https://example.test", service: "websites", budget: "gel-15000", lang: "en",
     });
     await route.fulfill({ json: { code: "accepted" } });
   });
   await form.getByRole("button", { name: "Send inquiry" }).click();
   await expect(form.getByRole("status")).toContainText("accepted for email delivery");
   await expect(form.locator("textarea")).toHaveValue("");
+});
+
+test("growth simulation updates both scenarios from the same traffic", async ({ page }) => {
+  await page.goto("/en#outcomes");
+  const study = page.locator(".conversion-study");
+  await expect(study).toContainText("Illustrative simulation");
+  const totals = study.locator("dd");
+  await expect(totals.first()).toHaveText("14 → 39");
+  await expect(totals.last()).toHaveText("₾1,680 → ₾4,680");
+  await study.getByLabel("Conversion scenario").selectOption("1");
+  await expect(totals.first()).toHaveText("14 → 30");
+  const visits = study.getByRole("slider", { name: "Site visits" });
+  await visits.focus();
+  await page.keyboard.press("Home");
+  await expect(totals.first()).toHaveText("7 → 15");
+  await expect(totals.last()).toHaveText("₾840 → ₾1,800");
 });

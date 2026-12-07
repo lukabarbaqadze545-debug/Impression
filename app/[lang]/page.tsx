@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Hero from "@/components/Hero";
+import BusinessValue from "@/components/BusinessValue";
+import ContactChannels from "@/components/ContactChannels";
 import Services from "@/components/Services";
 import ProjectArt from "@/components/ProjectArt";
 import Lab from "@/components/Lab";
@@ -38,6 +40,7 @@ export default async function Home({
   return (
     <main id="main">
       <Hero lang={lang} />
+      <BusinessValue lang={lang} />
       <section id="work" className="light-section">
         <div className="wrap section-pad">
           <div className="section-head">
@@ -138,6 +141,7 @@ export default async function Home({
                 "გვითხარით, რა გსურთ გაუმჯობესდეს თქვენი მომხმარებლებისთვის. განაცხადის ასლი შეგიძლიათ შეინახოთ ან ელფოსტით გამოგვიგზავნოთ.",
               )}
             </p>
+            <ContactChannels lang={lang} />
             <Link className="contact-social" href={"/" + lang + "/contact"}>{t("Contact page", "საკონტაქტო გვერდი")}</Link>
           </div>
           <Inquiry lang={lang} siteKey={contact.verificationSiteKey} />

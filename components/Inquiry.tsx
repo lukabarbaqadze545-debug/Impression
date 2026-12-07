@@ -2,13 +2,14 @@
 import ContactVerification from "./ContactVerification";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getServices, pick, type Lang } from "@/lib/content";
-import { budgetValues, budgetLabels, goals, goalLabel } from "@/lib/inquiry";
+import { budgetLabel, budgetOptions, defaultBudget, goals, goalLabel } from "@/lib/inquiry";
 export default function Inquiry({ lang, compact = false, siteKey }: {
   lang: Lang;
   compact?: boolean;
   siteKey?: string;
 }) {
   const t = (en: string, ka: string) => pick(lang, en, ka);
+  const budgetField = t("Estimated budget (GEL)", "სავარაუდო ბიუჯეტი (ლარი)");
   const [status, setStatus] = useState("");
   const busy = useRef(false);
   const identity = useRef({ key: "", id: "" });
@@ -77,7 +78,6 @@ export default function Inquiry({ lang, compact = false, siteKey }: {
     if (!form.reportValidity()) return;
     const fields = new FormData(form);
     const value = (name: string) => String(fields.get(name) ?? "").trim();
-    const budgetIndex = budgetValues.findIndex(option => option === value("budget"));
     const summary = [
       t("IMPRESSION — Project brief", "შთაბეჭდილება — პროექტის განაცხადი"),
       "",
@@ -87,8 +87,7 @@ export default function Inquiry({ lang, compact = false, siteKey }: {
       [t("Company website", "კომპანიის ვებსაიტი"), value("companyWebsite")],
       [t("Service", "სერვისი"), services.find(s => s.id === value("service"))?.title],
       [t("Main goal", "მთავარი მიზანი"), goalLabel(value("goal"), lang)],
-      [t("Estimated budget (USD)", "სავარაუდო ბიუჯეტი (USD)"),
-        form.querySelector<HTMLSelectElement>("[name=budget]")?.options[budgetIndex]?.text],
+      [budgetField, budgetLabel(value("budget"), lang)],
       [t("Desired deadline", "სასურველი ვადა"), value("deadline")],
       "",
       t("Project description", "პროექტის აღწერა"),
@@ -172,25 +171,20 @@ export default function Inquiry({ lang, compact = false, siteKey }: {
           ))}
         </select>
       </label>
-      {compact ? <>
-        <input type="hidden" name="budget" value="undecided" />
-        <input type="hidden" name="goal" value="" />
-        <input type="hidden" name="deadline" value="" />
-      </> : <>
-      <label>
-        {t("Estimated budget (USD)", "სავარაუდო ბიუჯეტი (USD)")}
-        <select name="budget" defaultValue="undecided">
-          {budgetValues.map((v, i) => (
-            <option value={v} key={v}>
-              {i === 0 && lang === "ka"
-                ? "შევათანხმებთ"
-                : lang === "ka" && i === 1
-                  ? "$5,000-მდე"
-                  : budgetLabels[i]}
+      <label className={compact ? "wide" : undefined}>
+        {budgetField}
+        <select name="budget" defaultValue={defaultBudget}>
+          {budgetOptions.map(option => (
+            <option value={option.value} key={option.value}>
+              {option[lang]}
             </option>
           ))}
         </select>
       </label>
+      {compact ? <>
+        <input type="hidden" name="goal" value="" />
+        <input type="hidden" name="deadline" value="" />
+      </> : <>
       <label className="wide">
         {t("Main goal", "მთავარი მიზანი")}
         <select name="goal" ref={goal} defaultValue="">

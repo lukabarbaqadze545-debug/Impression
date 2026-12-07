@@ -5,14 +5,22 @@ import { once } from "node:events";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const fps = 24;
-const duration = 38;
+const growthEdition = process.argv.includes("--growth");
+const reuseCaptures = process.argv.includes("--reuse-captures");
+const fps = growthEdition ? 30 : 24;
+const duration = growthEdition ? 36 : 38;
+const template = growthEdition ? "growth.html" : "reel.html";
+const music = growthEdition ? "cinematic-score.py" : "score.py";
 const base = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-const work = resolve("artifacts", "reel-source");
+const work = resolve("artifacts", growthEdition ? "growth-source" : "reel-source");
 const asset = (name) => resolve(work, name);
+const soundtrack = asset(growthEdition ? "cinematic-score.wav" : "score.wav");
+const mastering = growthEdition
+  ? ["-af", "aformat=channel_layouts=stereo,loudnorm=I=-14:LRA=8:TP=-1.5,aresample=48000:ocl=stereo"]
+  : [];
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 const ffmpeg = process.env.FFMPEG_BIN || "ffmpeg";
-const output = resolve("artifacts", "impression-reel.mp4");
+const output = resolve("artifacts", growthEdition ? "impression-growth-reel.mp4" : "impression-reel.mp4");
 
 function run(command, args) {
   const child = spawn(command, args, { stdio: "inherit" });
@@ -63,30 +71,40 @@ async function capture(browser) {
   await phone.locator(".sculpture-slot img").evaluate((image) => image.decode());
   await shoot(phone, "mobile.jpg");
   await open(phone, "/ka/contact");
-  await shoot(phone, "mobile-contact.jpg");
+  if (growthEdition) {
+    const form = phone.locator(".inquiry-form");
+    await shoot(form, "mobile-form.jpg");
+  } else {
+    await shoot(phone, "mobile-contact.jpg");
+  }
   await phone.close();
 }
 
 await mkdir(work, { recursive: true });
 await Promise.all([
-  copyFile("scripts/reel/reel.html", asset("reel.html")),
+  copyFile("scripts/reel/" + template, asset("reel.html")),
   copyFile("public/impression-emblem.webp", asset("emblem.webp")),
   copyFile("node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", asset("inter.woff2")),
   copyFile("node_modules/@fontsource-variable/noto-sans-georgian/files/noto-sans-georgian-georgian-wght-normal.woff2", asset("georgian.woff2")),
 ]);
 const browser = await chromium.launch({ executablePath });
-const audio = run(process.env.PYTHON_BIN || "python3", ["scripts/reel/score.py", asset("score.wav")]);
 try {
-  await capture(browser);
-  await audio;
-  console.log("Live desktop, mobile and interaction captures complete.");
+  if (reuseCaptures) {
+    console.log("Using the existing browser captures and soundtrack.");
+  } else {
+    const audio = run(process.env.PYTHON_BIN || "python3", ["scripts/reel/" + music, soundtrack]);
+    await Promise.all([capture(browser), audio]);
+    console.log("Live desktop, mobile and interaction captures complete.");
+  }
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await page.goto(pathToFileURL(asset("reel.html")).href);
+  if (growthEdition) await page.evaluate(() => window.waitForAssets());
   await page.evaluate(() => document.fonts.ready);
   const encode = spawn(ffmpeg, [
     "-hide_banner", "-loglevel", "error", "-y",
     "-f", "image2pipe", "-framerate", String(fps), "-vcodec", "mjpeg", "-i", "pipe:0",
-    "-i", asset("score.wav"),
+    "-i", soundtrack,
+    ...mastering,
     "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
     "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-threads", "4",
     "-movflags", "+faststart", "-shortest", output,

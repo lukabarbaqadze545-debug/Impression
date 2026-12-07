@@ -1,4 +1,5 @@
 import Inquiry from "@/components/Inquiry";
+import ContactChannels from "@/components/ContactChannels";
 import { contact } from "@/lib/contact";
 import { pick, type Lang } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
@@ -30,7 +31,7 @@ export default async function ContactPage({ params }: Props) {
           <p className="contact-note">
             {t("We use the details you provide to respond to your request by email.", "მითითებულ მონაცემებს თქვენი მოთხოვნის საპასუხოდ ვიყენებთ. პასუხს ელფოსტით მიიღებთ.")}
           </p>
-          {contact.facebook && <a className="contact-social" href={contact.facebook}>Facebook</a>}
+          <ContactChannels lang={lang} />
         </div>
         <Inquiry lang={lang} compact siteKey={contact.verificationSiteKey} />
       </section>

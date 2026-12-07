@@ -68,13 +68,15 @@ test("provider acknowledgement, errors and quota use simulated transport", async
     });
     global.fetch = async (url, init) => {
       expect(url).toBe("https://api.resend.com/emails");
-      expect(JSON.parse(String(init?.body)).reply_to).toBe(data.email);
+      const email = JSON.parse(String(init?.body));
+      expect(email.reply_to).toBe(data.email);
+      expect(email.text).toContain("Estimated budget: Up to 5,000 GEL");
       expect(new Headers(init?.headers).get("Idempotency-Key")).toBe(
         "forma/" + data.submissionId,
       );
       return Response.json({ id: "test-message" });
     };
-    expect(await (await POST(req(data))).json()).toEqual({ code: "accepted" });
+    expect(await (await POST(req({ ...data, budget: "gel-5000" }))).json()).toEqual({ code: "accepted" });
     global.fetch = async () => Response.json({});
     expect((await POST(req(data))).status).toBe(502);
     global.fetch = async () => new Response(null, { status: 429 });

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<title>IMPRESSION — Growth Reel</title>
+<style>
+@font-face{font-family:Geo;src:url('./georgian.woff2');font-weight:100 900;font-display:block}
+@font-face{font-family:Inter;src:url('./inter.woff2');font-weight:100 900;font-display:block}
+:root{color:#edf5ff;background:#050b16;font-family:Inter,Geo,sans-serif;font-weight:550}
+*{box-sizing:border-box}body,p,h1,h2{margin:0}
+.frame{width:1080px;height:1920px;position:relative;overflow:hidden;isolation:isolate;background:#050b16}
+.scene{position:absolute;inset:0;display:none;overflow:hidden;background:radial-gradient(ellipse at 73% 49%,#153b69 0,#09182d 41%,#050b16 75%);--line:#5dcffb}
+.scene.active{display:block}
+.scene:before{content:"";position:absolute;inset:0;background:radial-gradient(#83b6ff68 1px,transparent 1.5px) 0 0/26px 26px;mask-image:radial-gradient(ellipse at 58% 48%,#000 0%,#0007 44%,transparent 70%);pointer-events:none}
+.safe{position:absolute;inset:164px 121px 312px 86px}
+.eyebrow{display:flex;align-items:center;gap:14px;color:#a7ddff;font-size:26px;font-weight:680}
+.eyebrow:before{content:"";display:inline-block;width:26px;height:3px;background:var(--line)}
+h1,h2{font-weight:720;letter-spacing:-.047em;line-height:1.14}
+h1{font-size:86px}h2{font-size:68px}
+.heading{position:absolute;top:86px;left:0;right:0}
+.heading h2{margin-top:18px}
+.accent{color:#70e3ff}
+.chrome{position:absolute;top:0;left:0;font-size:26px;letter-spacing:.13em;color:#cbd8ef;font-weight:700}
+.chrome img{width:54px;margin-right:13px;vertical-align:middle}
+.mark{mix-blend-mode:screen;mask-image:radial-gradient(ellipse at center,#000 52%,transparent 90%)}
+.visual{position:absolute;will-change:transform}
+.stripe{position:absolute;left:-240px;top:640px;width:1500px;height:470px;transform:rotate(-29deg);background:linear-gradient(90deg,transparent,#158de639 33%,#4668ff17,transparent);border-block:1px solid #76d8ff70}
+.hook .safe{top:210px}
+.hook .heading{top:105px}
+.hook .mark{width:925px;left:-55px;top:600px}
+.hook h1 span{display:block}
+.hook .headline{font-size:70px;color:#a1edff}
+.hook .micro{position:absolute;bottom:0;color:#c9dcf8;font-size:30px}
+.dusk{background:radial-gradient(ellipse at 50% 55%,#30262c,#1c161d 40%,#0c0a11 79%);--line:#f4a282}
+.dusk .eyebrow{color:#f0b49f}
+.dusk h2{color:#fff0e9}
+.legacy{position:absolute;left:15px;right:0;top:508px;background:#8f8681;border:7px solid #544d4e;color:#1f2041;box-shadow:0 36px 85px #000a;font-weight:450}
+.legacy .os{padding:13px 17px;background:#9d92a0;color:#201d2c;font:23px Inter,sans-serif}
+.legacy .page{padding:41px 38px 37px;background:#d0cac3;font-family:Geo,sans-serif}
+.legacy nav{font-size:20px;display:flex;gap:20px;flex-wrap:wrap;background:#bdbaac;padding:8px;color:#493451;text-decoration:underline}
+.legacy .weak-title{font-size:34px;font-weight:800;margin:19px 0 15px}
+.legacy .weak-content{display:flex;gap:25px;align-items:start}
+.legacy .placeholder{width:36%;height:168px;border:1px solid #8f8c94;background:repeating-linear-gradient(140deg,#8493a7 0 23px,#798698 23px 44px)}
+.legacy .fake-copy{flex:1;font-size:22px;line-height:1.65}
+.legacy small{display:block;padding-top:26px;color:#4f4760;font-size:18px}
+.obstacle{position:absolute;left:47px;right:6px;top:1060px;display:flex;align-items:center;gap:17px;font-size:31px;padding:21px 24px;background:#2a1b23;border:1px solid #c98d7e;color:#ffdbcf;box-shadow:0 17px 30px #09050b70}
+.obstacle:before{content:"×";color:#fff0e0;background:#ad4d49;border-radius:50%;display:grid;place-items:center;width:42px;height:42px;font-size:31px;flex:none}
+.mini-stat{position:absolute;bottom:0;left:0;right:0;border-top:1px solid #8c6f716e;padding-top:17px;color:#e7c8c2;font-size:25px;display:flex;justify-content:space-between;gap:15px}
+.mini-stat strong{font-size:36px;color:#ffe4d6;font-weight:680}
+.device{box-shadow:0 30px 65px #01040dbb;background:#070e1b;border:1px solid #5c8bb5;border-radius:19px;overflow:hidden;padding:7px}
+.device img{display:block;width:100%;border-radius:11px}
+.desktop{left:-33px;right:-50px;top:470px}
+.desktop .strip{height:31px;padding:5px 0 5px 15px;color:#63b3e9;letter-spacing:4px}
+.phone{padding:8px;background:#080f1c;border:2px solid #81b8e6;border-radius:32px;box-shadow:0 32px 59px #000a;overflow:hidden;position:absolute}
+.phone img{display:block;width:100%;border-radius:25px}
+.phone.big{left:39px;top:408px;width:416px;transform:rotate(-7deg)}
+.phone.small{left:474px;top:535px;width:324px;transform:rotate(7deg)}
+.phone.small .form-shot{border-radius:18px;background:#e8eef8;padding:18px 14px}
+.note{position:absolute;left:0;right:15px;bottom:23px;font-size:32px;line-height:1.42;color:#cde3fa}
+.note strong{color:#fff}
+.work-images{left:0;right:0;top:420px;display:grid;gap:16px}
+.work-images .device{padding:6px}
+.work-images img{width:100%;height:319px;object-fit:cover}
+.work-images p{padding:9px 14px 12px;color:#cfdef5;font:650 24px Inter,Geo,sans-serif}
+.work-images small{color:#a9c7e6;margin-inline-start:12px;font-size:22px}
+.flow .device{left:-12px;right:-2px;top:540px}
+.flow .device img{border-radius:11px}.flow .note{bottom:254px}
+.results .safe{right:132px}
+.metrics{left:0;right:0;top:480px;display:grid;gap:17px}
+.metric{background:linear-gradient(120deg,#142a46,#0c1a2f);border:1px solid #4b6c91;border-radius:14px;padding:20px 25px 24px}
+.metric p{display:flex;justify-content:space-between;align-items:center;gap:9px;color:#d9e9fd;font-size:25px;margin-bottom:12px}
+.metric .values{font-size:51px;letter-spacing:-.035em;color:#b8c8e0;display:flex;align-items:baseline;gap:15px;white-space:nowrap}
+.metric .values span{font-size:35px;color:#80b6e1}
+.metric .values strong{color:#73e6ff}
+.metric .bar{height:4px;background:#28486a;margin-top:12px}
+.metric .bar i{height:100%;display:block;background:linear-gradient(90deg,#3668ff,#73e6ff);width:0}
+.results .legend{position:absolute;top:359px;left:0;right:0;color:#bacfea;font-size:22px;border-top:1px solid #395d8c;padding-top:13px}
+.results .caption{position:absolute;bottom:5px;color:#c1d4ed;font-size:25px;line-height:1.38;max-width:835px}
+.end .mark{width:525px;left:151px;top:145px}
+.end .heading{top:684px}
+.end h1{font-size:63px;white-space:nowrap}
+.end h1 span{display:block}
+.end .company{position:absolute;top:904px;font-size:39px;font-weight:715;color:#d8e9ff}
+.end .outro{position:absolute;top:1104px;max-width:760px;font-size:33px;line-height:1.45;color:#ccdff7}
+.end .outro strong{display:block;color:#82e4ff}
+.progress{position:absolute;bottom:245px;left:85px;right:138px;height:3px;background:#6d99cc45;pointer-events:none}
+.progress i{display:block;width:0;height:100%;background:#79e4ff}
+.cut{pointer-events:none;position:absolute;inset:0;opacity:0;background:linear-gradient(112deg,transparent 40%,#56baff 54%,transparent 64%);mix-blend-mode:screen}
+</style>
+</head>
+<body>
+<div class="frame">
+  <section class="scene hook">
+    <div class="stripe visual"></div><div class="safe">
+      <p class="chrome">IMPRESSION</p>
+      <h1 class="heading" id="hook-copy">გხედავენ<span class="accent">და მიდიან?</span></h1>
+      <img class="mark visual" src="./emblem.webp" alt="">
+      <p class="micro">ნახეთ, სად იცვლება არჩევანი.</p>
+    </div>
+  </section>
+  <section class="scene dusk">
+    <div class="safe">
+      <p class="chrome">მანამდე</p>
+      <header class="heading"><p class="eyebrow">საილუსტრაციო მაგალითი</p><h2 id="before-heading">შეთავაზება იკარგება.</h2></header>
+      <div class="legacy visual"><div class="os">◌ &nbsp; example.test</div>
+        <div class="page">
+          <nav><span>მთავარი</span><span>სიახლეები</span><span>ინფორმაცია</span><span>სხვა</span></nav>
+          <p class="weak-title">მოგესალმებით ჩვენს გვერდზე</p>
+          <div class="weak-content"><div class="placeholder"></div><p class="fake-copy">აქ შეგიძლიათ გაეცნოთ ზოგად ინფორმაციას და დამატებით მასალებს.</p></div>
+          <small>ბოლო განახლება: არქივი</small>
+        </div>
+      </div>
+      <p class="obstacle" id="obstacle">მთავარი სარგებელი არ ჩანს</p>
+      <p class="mini-stat"><span>საბაზისო კონვერსია სიმულაციაში</span><strong>1.4%</strong></p>
+    </div>
+  </section>
+  <section class="scene now">
+    <div class="safe">
+      <p class="chrome"><img class="mark" src="./emblem.webp" alt="">IMPRESSION</p>
+      <header class="heading"><p class="eyebrow">ახლა · დესკტოპი</p><h2>პირველი ეკრანი, <span class="accent">რომელიც აჩერებს.</span></h2></header>
+      <div class="device desktop visual"><div class="strip">●●●</div><img id="desktop" src="./desktop.jpg" alt=""></div>
+      <p class="note">გასაგები შეთავაზება.<br><strong>ინტერაქტიული პირველი ეკრანი.</strong></p>
+    </div>
+  </section>
+  <section class="scene">
+    <div class="safe">
+      <p class="chrome"><img class="mark" src="./emblem.webp" alt="">IMPRESSION</p>
+      <header class="heading"><p class="eyebrow">ახლა · მობილური</p><h2>დაინტერესებიდან <span class="accent">კონტაქტამდე.</span></h2></header>
+      <div class="visual" style="inset:0;pointer-events:none">
+        <div class="phone small"><div class="form-shot"><img src="./mobile-form.jpg" alt=""></div></div>
+        <div class="phone big"><img src="./mobile.jpg" alt=""></div>
+      </div>
+      <p class="note">მობილურზე გამოსაყენებელი დიზაინი.<br><strong>მოთხოვნა რამდენიმე ნაბიჯში.</strong></p>
+    </div>
+  </section>
+  <section class="scene">
+    <div class="safe">
+      <p class="chrome"><img class="mark" src="./emblem.webp" alt="">IMPRESSION</p>
+      <header class="heading"><p class="eyebrow">ახლა · რეალური დემო</p><h2>ნახეთ პროდუქტი <span class="accent">მოქმედებაში.</span></h2></header>
+      <div class="work-images visual">
+        <div class="device"><img src="./geo.jpg" alt=""><p>GeoRoute <small>მარშრუტების დაგეგმვა</small></p></div>
+        <div class="device"><img src="./partisano.jpg" alt=""><p>PARTISANO <small>მუშავდება</small></p></div>
+      </div>
+    </div>
+  </section>
+  <section class="scene flow">
+    <div class="safe">
+      <p class="chrome"><img class="mark" src="./emblem.webp" alt="">IMPRESSION</p>
+      <header class="heading"><p class="eyebrow">ახლა · ინტერაქცია</p><h2>შეცვალეთ გაჩერება.<br>ნახეთ <span class="accent">ახალი გზა.</span></h2></header>
+      <div class="device visual"><img id="route" src="./lab-before.jpg" alt=""></div>
+      <p class="note">ინტერაქტიული რუკა <strong>არჩევანის შედეგს მაშინვე აჩვენებს.</strong></p>
+    </div>
+  </section>
+  <section class="scene results">
+    <div class="safe">
+      <p class="chrome"><img class="mark" src="./emblem.webp" alt="">IMPRESSION</p>
+      <header class="heading"><p class="eyebrow">საილუსტრაციო სიმულაცია</p><h2>მანამდე <span class="accent">→</span> ახლა</h2></header>
+      <p class="legend">ორი სცენარი · თითოეულში 1 000 ვიზიტი</p>
+      <div class="metrics visual">
+        <div class="metric"><p>შესყიდვის კონვერსია</p><div class="values">1.4% <span>→</span> <strong data-base="1.4" data-end="3.9" data-format="percent">1.4%</strong></div><div class="bar"><i></i></div></div>
+        <div class="metric"><p>შეკვეთები</p><div class="values">14 <span>→</span> <strong data-base="14" data-end="39">14</strong></div><div class="bar"><i></i></div></div>
+        <div class="metric"><p>დაინტერესებული მოთხოვნები</p><div class="values">12 <span>→</span> <strong data-base="12" data-end="37">12</strong></div><div class="bar"><i></i></div></div>
+        <div class="metric"><p>გაყიდვების პოტენციური ღირებულება</p><div class="values">₾1 680 <span>→</span> <strong data-base="1680" data-end="4680" data-format="money">₾1 680</strong></div><div class="bar"><i></i></div></div>
+      </div>
+      <p class="caption">პირობითი მაგალითი. შეკვეთის საშუალო ღირებულება ორივე სცენარში ₾120-ია.</p>
+    </div>
+  </section>
+  <section class="scene end">
+    <div class="safe">
+      <img class="mark visual" src="./emblem.webp" alt="">
+      <header class="heading"><h1>დაინახეთ შესაძლებლობა.<span class="accent">შექმენით მომავალი.</span></h1></header>
+      <p class="company">შთაბეჭდილება — IMPRESSION</p>
+      <p class="outro">მეტი დეტალებისთვის ეწვიეთ ჩვენს ვებსაიტს.<strong>ბმული კომენტარებში.</strong></p>
+    </div>
+  </section>
+  <div class="progress"><i></i></div><div class="cut"></div>
+</div>
+<script>
+const boundaries = [0, 3, 10, 12.9, 16.1, 19.1, 22, 30, 36];
+const scenes = [...document.querySelectorAll('.scene')];
+const motion = Array.from({length:8},(_,i)=>'motion-'+i+'.jpg');
+const preloads = [...motion,'lab-after.jpg'].map(src => { const image = new Image(); image.src=src; return image; });
+const metrics = [...document.querySelectorAll('.metric')].map(card=>({value:card.querySelector('strong'),bar:card.querySelector('.bar i')}));
+const desktop = document.querySelector('#desktop');
+const route = document.querySelector('#route');
+const hook = document.querySelector('#hook-copy');
+const before = document.querySelector('#before-heading');
+const obstacle = document.querySelector('#obstacle');
+const rail = document.querySelector('.progress i');
+const cut = document.querySelector('.cut');
+const translations = [
+  ['შეთავაზება იკარგება.', 'მთავარი სარგებელი არ ჩანს'],
+  ['შემდეგი ნაბიჯი გაურკვეველია.', 'კონტაქტი რამდენიმე გვერდზე იმალება'],
+  ['ინტერესი ქრება.', 'არჩევანის გაკეთება რთულდება'],
+];
+const clamp = n => Math.max(0, Math.min(1, n));
+const ease = n => 1-(1-clamp(n))**3;
+const counter = new Intl.NumberFormat('fr-FR');
+let previous = -1, sub = -1;
+function useAsset(image,src) { if(image.getAttribute('src') !== src) image.src = src; }
+window.waitForAssets = async () => {
+  await Promise.all([document.fonts.load('720 63px Geo'), ...[...document.images,...preloads].map(img=>img.decode())]);
+};
+window.drawFrame = time => {
+  const index = scenes.findIndex((scene,i)=>time<boundaries[i+1]);
+  if(index<0) return;
+  if(index!==previous){
+    scenes[previous]?.classList.remove('active'); scenes[index].classList.add('active'); previous=index; sub=-1;
+  }
+  const scene = scenes[index], elapsed = time-boundaries[index];
+  const incoming = ease(elapsed/.27), beat = time%.4;
+  const heads = scene.querySelector('.heading');
+  heads.style.transform = 'translateY(' + ((1-incoming)*35) + 'px)';
+  heads.style.opacity = .45 + .55*incoming;
+  scene.querySelectorAll('.visual').forEach((item,i)=>{
+    if(item.classList.contains('stripe')){item.style.transform='rotate(-29deg) translateX('+((time-1)*106)+'px)';return;}
+    const travel = (1-incoming)*62 - Math.min(elapsed,6)*4;
+    const scale = (index===0?1.015:1) + incoming*.018 + Math.min(elapsed,6)*.006;
+    item.style.transform = 'translateY('+travel+'px) scale('+scale+')';
+    item.style.opacity=.52 + incoming*.48;
+  });
+  let stripe = .18 * (1-ease(elapsed/.19));
+  if(index===0){
+    const step=elapsed < .96 ? 0 : elapsed < 1.76 ? 1 : 2;
+    if(step!==sub){
+      hook.innerHTML = ['გხედავენ<span class="accent">და მიდიან?</span>','ინტერესი არის.<span class="accent">შეკვეთები?</span>','<span class="headline">მანამდე → ახლა</span>'][step];
+      sub=step;
+    }
+    stripe+=.06 * (1-ease(beat/.16));
+  }
+  if(index===1){
+    const step=elapsed < 2.3 ? 0 : elapsed < 4.65 ? 1 : 2;
+    if(step!==sub){[before.textContent,obstacle.textContent]=translations[step];sub=step;}
+  }
+  if(index===2) useAsset(desktop,elapsed<.31?'desktop.jpg':motion[Math.min(7,Math.floor((elapsed-.31)*3.5))]);
+  if(index===5) useAsset(route,elapsed<1.15?'lab-before.jpg':'lab-after.jpg');
+  if(index===6){
+    metrics.forEach(({value,bar},i)=>{
+      const portion=ease((elapsed-.55-.35*i)/1.7);
+      const base=Number(value.dataset.base),end=Number(value.dataset.end);
+      const v=base+(end-base)*portion;
+      value.textContent=value.dataset.format==='percent' ? v.toFixed(1)+'%' :
+        (value.dataset.format==='money'?'₾':'')+counter.format(Math.round(v));
+      bar.style.width=(24+portion*66)+'%';
+    });
+  }
+  rail.style.width=time/36*100+'%';
+  cut.style.opacity=stripe;
+};
+</script>
+</body>
+</html>

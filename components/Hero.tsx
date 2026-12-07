@@ -35,16 +35,16 @@ export default function Hero({ lang }: { lang: Lang }) {
             <span className="accent">
               <Asterisk />
             </span>
-            {t("Digital products for business", "ციფრული პროდუქტები ბიზნესისთვის")}
+            {t("Websites and digital products for business", "ვებსაიტები და ციფრული პროდუქტები ბიზნესისთვის")}
           </p>
           <h1>
-            {lang === "ka" ? <>ბიზნესის მომავალი <em>დღეს იქმნება<span>.</span></em></> :
-              <>The future of business <em>is built today<span>.</span></em></>}
+            {lang === "ka" ? <>ინტერესიდან <em>მოქმედებამდე<span>.</span></em></> :
+              <>From interest <em>to action<span>.</span></em></>}
           </h1>
           <p className="intro">
             {t(
-              "Websites and software that make it easier for customers to choose, inquire and buy.",
-              "ვებსაიტები და პროგრამული უზრუნველყოფა, რომლებიც მომხმარებელს არჩევას, დაკავშირებასა და შეძენას უადვილებს.",
+              "Give people a clear view of what you offer, a reason to trust you and an easy way to take the next step.",
+              "აჩვენეთ, რა გამოგარჩევთ. მომხმარებელს გაუმარტივეთ არჩევა, დაკავშირება და შეძენა.",
             )}
           </p>
           <div className="hero-actions">
@@ -53,7 +53,7 @@ export default function Hero({ lang }: { lang: Lang }) {
               {t("Explore our work", "ნახეთ პროექტები")}
             </a>
             <a className="btn secondary" href={"/" + lang + "/contact"}>
-              {t("Contact", "კონტაქტი")}
+              {t("Discuss your project", "განვიხილოთ თქვენი პროექტი")}
               <span aria-hidden="true">+</span>
             </a>
           </div>
@@ -138,12 +138,12 @@ export default function Hero({ lang }: { lang: Lang }) {
           <i />
           <i />
         </span>
-        <span className="rail-end">
+        <a className="rail-end" href="#outcomes">
           <span className="small-plus" aria-hidden="true">
             +
           </span>
-          {t("Design", "დიზაინი")} <b>/</b> {t("Technology", "ტექნოლოგია")}
-        </span>
+          {t("See the difference", "ნახეთ განსხვავება")}
+        </a>
       </div>
     </section>
   );
