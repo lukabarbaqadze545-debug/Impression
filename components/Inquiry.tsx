@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { getServices, pick, type Lang } from "@/lib/content";
 import { budgetLabel, budgetOptions, defaultBudget, goals, goalLabel, minDescriptionLength } from "@/lib/inquiry";
 import { inquiryAccepted } from "@/lib/analytics";
-export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey, contactEmail }: {
+export default function Inquiry({ lang, compact = false, sendingEnabled: initialSending, siteKey: initialSiteKey, contactEmail }: {
   lang: Lang;
   compact?: boolean;
   sendingEnabled: boolean;
@@ -17,11 +17,42 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
   const deliveryNoteId = useId();
   const privacyNoteId = useId();
   const [status, setStatus] = useState("");
+  const [delivery, setDelivery] = useState<{ enabled: boolean; siteKey?: string }>();
+  const formRef = useRef<HTMLFormElement>(null);
+  const checking = !initialSending && delivery === undefined;
+  const sendingEnabled = delivery?.enabled ?? initialSending;
+  const siteKey = delivery?.siteKey ?? initialSiteKey;
   const busy = useRef(false);
   const identity = useRef({ key: "", id: "" });
   const select = useRef<HTMLSelectElement>(null);
   const goal = useRef<HTMLSelectElement>(null);
   const services = getServices(lang);
+  useEffect(() => {
+    if (initialSending || !formRef.current) return;
+    const controller = new AbortController();
+    async function checkDelivery() {
+      try {
+        const response = await fetch("/api/inquiry", {
+          cache: "no-store",
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)]),
+        });
+        const value = response.ok ? await response.json() : null;
+        if (!controller.signal.aborted) setDelivery({
+          enabled: value?.enabled !== false,
+          siteKey: typeof value?.siteKey === "string" ? value.siteKey : undefined,
+        });
+      } catch {
+        if (!controller.signal.aborted) setDelivery({ enabled: true });
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      void checkDelivery();
+    }, { rootMargin: "160px" });
+    observer.observe(formRef.current);
+    return () => { observer.disconnect(); controller.abort(); };
+  }, [initialSending]);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const value = params.get("service");
@@ -37,7 +68,7 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
   }, [lang]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy.current) return;
+    if (busy.current || checking) return;
     const form = event.currentTarget;
     if (!sendingEnabled) {
       openEmail(form);
@@ -166,8 +197,8 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
     ),
   };
   return (
-    <form method="post" onSubmit={submit} className="inquiry-form" aria-describedby={sendingEnabled ? privacyNoteId : `${deliveryNoteId} ${privacyNoteId}`}>
-      {!sendingEnabled && (
+    <form ref={formRef} method="post" onSubmit={submit} className="inquiry-form" aria-describedby={sendingEnabled || checking ? privacyNoteId : `${deliveryNoteId} ${privacyNoteId}`}>
+      {!sendingEnabled && !checking && (
         <p className="delivery-note wide" id={deliveryNoteId}>
           {contactEmail
             ? t("Send your inquiry from your email app. We’ll prepare the draft for you.", "განაცხადი ელფოსტის აპიდან გამოგვიგზავნეთ. წერილის ტექსტს ფორმა თავად მოამზადებს.")
@@ -261,23 +292,25 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
       </label>
       {sendingEnabled && siteKey && <ContactVerification siteKey={siteKey} lang={lang} />}
       <p className="privacy-note wide" id={privacyNoteId}>
-        {sendingEnabled
+        {sendingEnabled || checking
           ? t("We use your details to respond. Resend handles email delivery.", "მონაცემებს თქვენს განაცხადზე საპასუხოდ ვიყენებთ. წერილს Resend აგზავნის.")
           : t("Your entries stay on this page until you download the brief or send it from your email app.", "მონაცემები ამ გვერდზე რჩება, სანამ განაცხადს ჩამოტვირთავთ ან ელფოსტის აპიდან გააგზავნით.")}{" "}
         <Link href={`/${lang}/privacy`}>{t("Privacy policy", "კონფიდენციალურობის პოლიტიკა")}</Link>
       </p>
       <div className="form-bottom wide">
-        {sendingEnabled && <button
+        {(sendingEnabled || checking) && <button
           className="btn primary"
-          disabled={status === "sending"}
+          disabled={status === "sending" || checking}
           type="submit"
         >
-          {status === "sending"
+          {checking
+            ? t("Checking availability…", "მოწმდება გაგზავნის მდგომარეობა…")
+            : status === "sending"
             ? messages.sending
             : t("Send inquiry", "განაცხადის გაგზავნა")}{" "}
           <span aria-hidden="true">+</span>
         </button>}
-        {!sendingEnabled && offerEmail && (
+        {!sendingEnabled && !checking && offerEmail && (
           <button className="btn primary" type="submit" data-analytics-contact>
             {t("Open inquiry in email app", "განაცხადის ელფოსტაში გახსნა")}
           </button>

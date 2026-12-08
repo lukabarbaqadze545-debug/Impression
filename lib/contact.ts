@@ -32,5 +32,5 @@ export function readInquiryDelivery() {
   if (!apiKey || !from || !recipient) return undefined;
   if (Boolean(secret) !== Boolean(siteKey)) return undefined;
   if (process.env.CONTACT_DEPLOYMENT === "netlify" && !secret) return undefined;
-  return { apiKey, from, recipient, secret };
+  return { apiKey, from, recipient, secret, siteKey };
 }

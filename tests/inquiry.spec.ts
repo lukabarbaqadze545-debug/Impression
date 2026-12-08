@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { POST } from "../app/api/inquiry/route";
+import { GET, POST } from "../app/api/inquiry/route";
 import { inquiryEmail } from "../lib/inquiry-email";
 import { parseInquiry } from "../lib/inquiry";
 const data = {
@@ -83,11 +83,15 @@ test("provider acknowledgement, errors and quota use simulated transport", async
   try {
     keys.forEach((k) => delete process.env[k]);
     expect((await POST(req(data))).status).toBe(503);
+    expect(await GET().json()).toEqual({ enabled: false });
     Object.assign(process.env, {
       RESEND_API_KEY: "local-test",
       INQUIRY_FROM: "from@example.test",
       INQUIRY_TO: "to@example.test",
     });
+    const status = GET();
+    expect(await status.json()).toEqual({ enabled: true });
+    expect(status.headers.get("Cache-Control")).toBe("no-store");
     global.fetch = async (url, init) => {
       expect(url).toBe("https://api.resend.com/emails");
       const email = JSON.parse(String(init?.body));

@@ -5,6 +5,7 @@ import { inquiryEmail } from "@/lib/inquiry-email";
 import { hasSameOrigin, isJson, readJson } from "@/lib/request";
 import { workerBindings } from "@/lib/worker-bindings";
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 const MAX_BYTES = 24576;
 const windowMs = 15 * 60 * 1000;
 const attempts = new Map<string, { count: number; expires: number }>();
@@ -27,6 +28,14 @@ function allowed(key: string) {
   }
   return ++bucket.count <= 5;
 }
+export function GET() {
+  const delivery = readInquiryDelivery();
+  return Response.json(
+    { enabled: Boolean(delivery), siteKey: delivery?.siteKey },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
 export async function POST(request: Request) {
   const limiter = workerBindings()?.INQUIRY_LIMITER;
   if (!hasSameOrigin(request)) return json(403, "origin");

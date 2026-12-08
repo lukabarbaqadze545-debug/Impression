@@ -42,7 +42,7 @@ Netlify-ის Free გეგმაზე აირჩიეთ **Import an exis
 
 Workers Builds-ში დააკავშირეთ `main` branch. Worker-ის სახელია `impression`. იგივე სახელი გამოიყენება `wrangler.jsonc`-ში `WORKER_SELF_REFERENCE`-ის სამიზნედ. **Build command** დატოვეთ ცარიელი, **Deploy command**-ში კი ჩაწერეთ `npm run deploy:cloudflare`. ეს ბრძანება Next.js-ს OpenNext-ით ააწყობს და Worker-ს განათავსებს. ადგილობრივი გადახედვისთვის გამოიყენეთ `npm run preview:cloudflare`.
 
-`SITE_URL`-ში მიუთითეთ Worker-ის საჯარო HTTPS მისამართი. საკონტაქტო ფორმის გასააქტიურებლად `SITE_URL`, `RESEND_API_KEY`, `INQUIRY_FROM` და `INQUIRY_TO` მიუთითეთ როგორც აგების, ისე Worker-ის გარემოში. შემდეგ ხელახლა გაუშვით build და გადაამოწმეთ სატესტო წერილი Gmail-ში.
+`SITE_URL`-ში მიუთითეთ Worker-ის საჯარო HTTPS მისამართი როგორც აგების, ისე Worker-ის გარემოში. ფორმა რეალურ მდგომარეობას Worker-ზე ამოწმებს. `RESEND_API_KEY`, `INQUIRY_FROM` და `INQUIRY_TO` საკმარისია Worker-ის გარემოში. შემდეგ ხელახლა განათავსეთ საიტი და გადაამოწმეთ სატესტო წერილი Gmail-ში.
 
 [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) · [OpenNext](https://opennext.js.org/cloudflare/get-started)
 
