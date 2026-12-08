@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Brand from "@/components/Brand";
@@ -10,6 +10,11 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 export const dynamicParams = false;
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 export const metadata: Metadata = {
   icons: {
     icon: { url: "/impression-icon.png", sizes: "96x96", type: "image/png" },

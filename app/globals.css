@@ -90,7 +90,7 @@ button {
   border: 0;
 }
 .wrap {
-  width: 90.6%;
+  width: min(90.6%, calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   max-width: 1600px;
   margin-inline: auto;
 }
@@ -553,17 +553,18 @@ h2 em,
 }
 .work-grid {
   display: grid;
-  grid-template-columns: 1.12fr 1fr;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   gap: clamp(24px, 3vw, 54px);
 }
-.work-card {
-  display: block;
+.work-item {
   min-width: 0;
 }
+.work-card { display: block; }
 .work-item:nth-child(2) {
   margin-top: 68px;
 }
 .art-frame {
+  position: relative;
   width: 100%;
   aspect-ratio: 1.7;
   overflow: hidden;
@@ -577,6 +578,7 @@ h2 em,
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-top: 21px;
 }
 .work-desc .eyebrow {
@@ -595,6 +597,7 @@ h2 em,
   border: 1px solid #a6a89b;
   border-radius: 50%;
   width: 38px;
+  flex: none;
   height: 38px;
   display: grid;
   place-items: center;
@@ -985,6 +988,7 @@ footer {
   margin: 15px 0 36px;
 }
 .case-art {
+  position: relative;
   aspect-ratio: 2.45;
   width: 100%;
   overflow: hidden;
@@ -1106,7 +1110,7 @@ footer {
 }
 @media (max-width: 760px) {
   .wrap {
-    width: 89.7%;
+    width: min(89.7%, calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   }
   .head-inner {
     height: 68px;
@@ -1176,7 +1180,7 @@ footer {
   .services-layout,
   .inquiry-layout,
   .case-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 35px;
   }
   .work-item:nth-child(2) {
@@ -1695,11 +1699,20 @@ body:has(.studio-view[open]) { overflow: hidden; }
   text-decoration: underline;
 }
 @media (max-width: 760px) {
+  html:has(.mobile-quick-links) {
+    --mobile-quick-links-height: calc(65px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: var(--mobile-quick-links-height);
+  }
+  body:has(.mobile-quick-links) { padding-bottom: var(--mobile-quick-links-height); }
   .mobile-quick-links {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 4;
     display: grid;
-    grid-template-columns: 1.3fr 1fr 1fr;
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
     gap: 4px;
-    padding: 8px 4vw;
+    padding: 8px max(4vw, env(safe-area-inset-right, 0px))
+      calc(12px + env(safe-area-inset-bottom, 0px)) max(4vw, env(safe-area-inset-left, 0px));
     background: #111e34;
     border-block-start: 1px solid #365172;
   }
@@ -1815,14 +1828,14 @@ body:has(.studio-view[open]) { overflow: hidden; }
 }
 .comparison-frame input { display: block; width: calc(100% - 28px); margin: 0 14px; height: 44px; accent-color: #70d8ff; }
 .comparison-caption { margin-top: 12px; color: #c2d2eb; font-size: .9rem; }
-.project-preview-stage { background: radial-gradient(ellipse at center, #1b3555 0%, #0a1728 72%); padding: clamp(9px, 3vw, 36px); display: grid; place-items: center; border: 1px solid #2d4c70; border-radius: 8px; }
+.project-preview-stage { background: radial-gradient(ellipse at center, #1b3555 0%, #0a1728 72%); padding: clamp(9px, 3vw, 36px); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; border: 1px solid #2d4c70; border-radius: 8px; }
 .project-device { min-width: 0; width: 100%; overflow: hidden; border: 1px solid #56799e; border-radius: 9px; background: #0b182a; }
 .project-device .case-art { aspect-ratio: 1.95; }
 .project-device.is-phone { width: min(100%, 320px); border-radius: 22px; padding: 5px; }
 .project-device.is-phone .project-device-bar { justify-content: center; }
 .project-device.is-phone .project-device-bar i:first-child { width: 45px; height: 5px; background: #6082a1; border-radius: 12px; }
 .project-device.is-phone .case-art { aspect-ratio: 1.38; border-radius: 13px; }
-.project-device.is-phone .project-art__map { scale: .99; }
+.project-device.is-phone .case-art:has(.project-art--geo) { aspect-ratio: 1.65; }
 @media (prefers-reduced-motion: no-preference) {
   .project-device { transition: width .38s cubic-bezier(.21,.72,.25,1), border-radius .38s; }
   .hero .stage-field::before { animation: orbit-reveal .9s ease-out both; }
