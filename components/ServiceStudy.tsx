@@ -70,6 +70,13 @@ export default function ServiceStudy({ id }: { id: Id }) {
         <rect className="study-fill" x="125" y="29" width="17" height="21" />
       </>
     ),
+    "sales-growth": (
+      <>
+        <path d="M16 12v51h130M22 46h123M22 29h123" strokeDasharray="3 3" />
+        <path className="study-fill" d="M31 62V48h17v14m18 0V39h17v23m18 0V26h17v36" />
+        <path className="study-orbit" d="m28 43 33-12 32-6 40-14m-11-1 11 1-4 10" />
+      </>
+    ),
     maintenance: (
       <>
         <path d="M11 16h139M11 40h139M11 61h139" strokeDasharray="2 4" />

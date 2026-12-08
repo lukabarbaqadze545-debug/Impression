@@ -40,6 +40,11 @@ export default async function Home({
   return (
     <main id="main">
       <Hero lang={lang} />
+      <nav className="mobile-quick-links" aria-label={t("Quick links", "სწრაფი ბმულები")}>
+        <a href="#outcomes">{t("Growth calculator", "ზრდის კალკულატორი")}</a>
+        <a href="#services">{t("Services", "სერვისები")}</a>
+        <Link href={"/" + lang + "/contact"}>{t("Contact", "კონტაქტი")}</Link>
+      </nav>
       <BusinessValue lang={lang} />
       <section id="work" className="light-section">
         <div className="wrap section-pad">
@@ -144,7 +149,7 @@ export default async function Home({
             <ContactChannels lang={lang} />
             <Link className="contact-social" href={"/" + lang + "/contact"}>{t("Contact page", "საკონტაქტო გვერდი")}</Link>
           </div>
-          <Inquiry lang={lang} siteKey={contact.verificationSiteKey} />
+          <Inquiry lang={lang} siteKey={contact.verificationSiteKey} contactEmail={contact.email} />
         </div>
       </section>
     </main>

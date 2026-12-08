@@ -8,6 +8,7 @@ const paths = [
   "M3 4h18v16H3z M3 9h18 M9 9v11",
   "M3 15c0-7 5-11 12-11h5 M16 1l4 3-4 4 M21 11c0 7-5 10-12 10H4 M7 17l-4 4 4 2",
   "M2 13h5l3-8 4 14 3-8 2 2h3",
+  "M3 20h18M5 16l5-5 4 2 6-8m-5 0h5v5",
 ];
 export default function Services({ lang }: { lang: Lang }) {
   return (

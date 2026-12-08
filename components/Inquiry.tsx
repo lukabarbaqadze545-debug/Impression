@@ -3,10 +3,11 @@ import ContactVerification from "./ContactVerification";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getServices, pick, type Lang } from "@/lib/content";
 import { budgetLabel, budgetOptions, defaultBudget, goals, goalLabel } from "@/lib/inquiry";
-export default function Inquiry({ lang, compact = false, siteKey }: {
+export default function Inquiry({ lang, compact = false, siteKey, contactEmail }: {
   lang: Lang;
   compact?: boolean;
   siteKey?: string;
+  contactEmail?: string;
 }) {
   const t = (en: string, ka: string) => pick(lang, en, ka);
   const budgetField = t("Estimated budget (GEL)", "სავარაუდო ბიუჯეტი (ლარი)");
@@ -74,8 +75,7 @@ export default function Inquiry({ lang, compact = false, siteKey }: {
       if (siteKey) form.dispatchEvent(new Event("contact-verification-reset"));
     }
   }
-  function downloadBrief(form: HTMLFormElement) {
-    if (!form.reportValidity()) return;
+  function inquirySummary(form: HTMLFormElement) {
     const fields = new FormData(form);
     const value = (name: string) => String(fields.get(name) ?? "").trim();
     const summary = [
@@ -93,7 +93,12 @@ export default function Inquiry({ lang, compact = false, siteKey }: {
       t("Project description", "პროექტის აღწერა"),
       value("description"),
     ].map(line => Array.isArray(line) ? line[0] + ": " + (line[1] || "—") : line);
-    const url = URL.createObjectURL(new Blob([summary.join("\n")], {type:"text/plain;charset=utf-8"}));
+    return summary.join("\n");
+  }
+
+  function downloadBrief(form: HTMLFormElement) {
+    if (!form.reportValidity()) return;
+    const url = URL.createObjectURL(new Blob([inquirySummary(form)], {type:"text/plain;charset=utf-8"}));
     const link = document.createElement("a");
     link.href = url;
     link.download = "impression-project-brief.txt";
@@ -101,7 +106,22 @@ export default function Inquiry({ lang, compact = false, siteKey }: {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function openEmail(form: HTMLFormElement) {
+    if (!contactEmail || !form.reportValidity()) return;
+    const subject = encodeURIComponent(t("IMPRESSION inquiry", "განაცხადი — შთაბეჭდილება"));
+    const body = encodeURIComponent(inquirySummary(form));
+    if (body.length > 1800) {
+      setStatus("emailLong");
+      return;
+    }
+    window.location.assign(`mailto:${contactEmail}?subject=${subject}&body=${body}`);
+  }
+
   const messages: Record<string, string> = {
+    emailLong: t(
+      "Download your brief and attach it to an email so the full text reaches us.",
+      "ტექსტის სრულად გამოსაგზავნად ჩამოტვირთეთ განაცხადი და მიამაგრეთ ელფოსტას.",
+    ),
     sending: t("Sending…", "იგზავნება…"),
     accepted: t(
       "Your inquiry was accepted for email delivery. Thank you.",
@@ -236,6 +256,20 @@ export default function Inquiry({ lang, compact = false, siteKey }: {
         }}>{t("Download brief", "განაცხადის ჩამოტვირთვა")}</button>
         <small>{t("* Required fields", "* აუცილებელი ველები")}</small>
       </div>
+      {contactEmail && ["unconfigured", "emailLong"].includes(status) && (
+        <div className="form-bottom wide">
+          {status === "emailLong" ? (
+            <a className="btn brief-download" href={"mailto:" + contactEmail}>
+              {t("Open email app", "ელფოსტის გახსნა")}
+            </a>
+          ) : (
+            <button className="btn brief-download" type="button" onClick={event => {
+              const form = event.currentTarget.form;
+              if (form) openEmail(form);
+            }}>{t("Open inquiry in email app", "განაცხადის ელფოსტაში გახსნა")}</button>
+          )}
+        </div>
+      )}
       <p className="form-message wide" role="status" aria-live="polite">
         {messages[status]}
       </p>

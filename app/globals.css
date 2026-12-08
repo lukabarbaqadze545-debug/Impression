@@ -1624,3 +1624,58 @@ body:has(.studio-view[open]) { overflow: hidden; }
   .business-value h2 { font-size: clamp(2.1rem, 8.5vw, 3.35rem); }
   .hero .hero-actions { flex-wrap: wrap; }
 }
+
+.mobile-quick-links { display: none; }
+.conversion-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.conversion-presets button {
+  min-height: 44px;
+  padding: 5px;
+  border: 1px solid #49678f;
+  border-radius: 5px;
+  background: #0a172c;
+  color: #d9ebff;
+}
+.conversion-presets button[aria-pressed="true"] {
+  border-color: #74dbf9;
+  background: #1a3a5b;
+  color: #e8f7ff;
+}
+.conversion-contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 7px;
+  color: #9ee9ff;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .mobile-quick-links {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 4px;
+    padding: 8px 4vw;
+    background: #111e34;
+    border-block-start: 1px solid #365172;
+  }
+  .mobile-quick-links a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 5px 4px;
+    border: 1px solid #3b5679;
+    border-radius: 5px;
+    text-align: center;
+    font-size: .77rem;
+    line-height: 1.25;
+    color: #e2f3ff;
+  }
+  .conversion-inputs input[type="range"] { min-height: 32px; }
+  .conversion-inputs select { min-height: 44px; }
+  .inquiry-form :is(input:not([type="hidden"]), select, textarea) { font-size: 1rem; }
+}

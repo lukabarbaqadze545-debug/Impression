@@ -32,6 +32,12 @@ Netlify-ის Free გეგმაზე აირჩიეთ **Import an exis
 
 [Netlify-ის უფასო გეგმა](https://www.netlify.com/platform/) · [Next.js-ის მხარდაჭერა](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
 
+## Vercel-ზე გაგზავნის ჩართვა
+
+არსებული Vercel პროექტის Production გარემოში დაამატეთ `RESEND_API_KEY`, `INQUIRY_FROM` და `INQUIRY_TO`. `INQUIRY_FROM` უნდა ეკუთვნოდეს Resend-ში დადასტურებულ დომენს. თუ მიმღები საჯარო საკონტაქტო მისამართიცაა, `INQUIRY_TO`-ს ნაცვლად გამოდგება `CONTACT_EMAIL`. Turnstile-ის გამოყენებისას ორივე ცვლადი დაამატეთ. ახალი deployment-ის შემდეგ გადაამოწმეთ განაცხადი მიმღების საფოსტო ყუთში.
+
+[Vercel-ის გარემოს ცვლადები](https://vercel.com/docs/environment-variables/managing-environment-variables) · [Resend-ის დომენები](https://resend.com/docs/dashboard/domains/introduction)
+
 ## შემოწმება
 
 ```bash

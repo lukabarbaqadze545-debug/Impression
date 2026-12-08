@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { contact } from "@/lib/contact";
 import { getServices } from "@/lib/content";
 import { budgetLabel, goalLabel, parseInquiry } from "@/lib/inquiry";
 export const runtime = "nodejs";
@@ -75,8 +76,10 @@ export async function POST(request: Request) {
   }
   const data = parseInquiry(value);
   if (!data) return json(422, "invalid");
-  const { RESEND_API_KEY, INQUIRY_FROM, INQUIRY_TO } = process.env;
-  if (!RESEND_API_KEY || !INQUIRY_FROM || !INQUIRY_TO)
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.INQUIRY_FROM?.trim();
+  const recipient = process.env.INQUIRY_TO?.trim() || contact.email;
+  if (!apiKey || !from || !recipient)
     return json(503, "unconfigured");
   try {
     const ip = process.env.CONTACT_DEPLOYMENT === "netlify"
@@ -121,13 +124,13 @@ export async function POST(request: Request) {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        Authorization: "Bearer " + RESEND_API_KEY,
+        Authorization: "Bearer " + apiKey,
         "Content-Type": "application/json",
         "Idempotency-Key": "forma/" + data.submissionId,
       },
       body: JSON.stringify({
-        from: INQUIRY_FROM,
-        to: [INQUIRY_TO],
+        from,
+        to: [recipient],
         reply_to: data.email,
         subject: "IMPRESSION project inquiry — " + service,
         text: message,

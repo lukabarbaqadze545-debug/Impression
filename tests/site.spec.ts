@@ -32,14 +32,15 @@ test("service selection and honest unconfigured email state", async ({
 }) => {
   await page.goto("/en");
   const rows = page.locator(".service-list details");
-  for (let i = 0; i < 7; i++) {
+  await expect(rows).toHaveCount(8);
+  for (let i = 0; i < 8; i++) {
     const row = rows.nth(i);
     if ((await row.getAttribute("open")) === null)
       await row.locator("summary").click();
     await expect(row.locator(".service-detail p")).toBeVisible();
   }
   await rows.last().locator("a").click();
-  await expect(page.locator("[name=service]")).toHaveValue("maintenance");
+  await expect(page.locator("[name=service]")).toHaveValue("sales-growth");
   await page.getByRole("button", { name: "Send inquiry" }).click();
   await expect(page.locator("[name=name]")).toBeFocused();
   await page.locator("[name=name]").fill("Integration Test");
@@ -316,4 +317,8 @@ test("growth simulation updates both scenarios from the same traffic", async ({ 
   await page.keyboard.press("Home");
   await expect(totals.first()).toHaveText("7 → 15");
   await expect(totals.last()).toHaveText("₾840 → ₾1,800");
+  await study.getByRole("button", { name: "5,000" }).click();
+  await expect(totals.first()).toHaveText("70 → 150");
+  await study.getByRole("link", { name: "Discuss sales growth" }).click();
+  await expect(page.locator("[name=service]")).toHaveValue("sales-growth");
 });

@@ -34,6 +34,13 @@ export default function ConversionStudy({ lang }: { lang: Lang }) {
         <input id={id} type="range" min={500} max={5000} step={100} value={visits}
           aria-valuetext={number(visits)}
           onChange={event => setVisits(event.currentTarget.valueAsNumber)} />
+        <div className="conversion-presets" role="group" aria-label={t("Example traffic", "ვიზიტების მაგალითები")}>
+          {[500, 1000, 5000].map(count => (
+            <button key={count} type="button" aria-pressed={visits === count} onClick={() => setVisits(count)}>
+              {number(count)}
+            </button>
+          ))}
+        </div>
         <label htmlFor={id + "-scenario"}>{t("Conversion scenario", "კონვერსიის სცენარი")}</label>
         <select id={id + "-scenario"} value={index} onChange={event => setIndex(Number(event.target.value))}>
           {scenarios.map((scenario, i) => (
@@ -55,6 +62,9 @@ export default function ConversionStudy({ lang }: { lang: Lang }) {
           <div><dt>{t("Estimated sales value", "გაყიდვების სავარაუდო ღირებულება")}</dt><dd>₾{number(before * averageOrder)} <span>→</span> ₾{number(after * averageOrder)}</dd></div>
         </dl>
         <p>{t("Assumes a ₾120 average order. Figures are hypothetical.", "შეკვეთის საშუალო ღირებულება პირობითად ₾120-ია. მონაცემები გამოთვლილი მაგალითია.")}</p>
+        <a className="conversion-contact" href={"/" + lang + "/contact?service=sales-growth"}>
+          {t("Discuss sales growth", "განვიხილოთ გაყიდვების ზრდა")}
+        </a>
       </div>
     </div>
   );

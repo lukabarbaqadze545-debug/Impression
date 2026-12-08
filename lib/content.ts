@@ -14,6 +14,7 @@ export const serviceIds = [
   "applications",
   "modernization",
   "maintenance",
+  "sales-growth",
 ] as const;
 const services = {
   en: [
@@ -24,6 +25,7 @@ const services = {
     ["Web Application Development", "Make your product or service available directly in the browser."],
     ["Website Modernization", "Make an existing website faster and easier to use."],
     ["Technical Maintenance", "Keep your website dependable with ongoing support."],
+    ["Sales Growth", "Find where customers drop off, improve the path to purchase and measure what changes."],
   ],
   ka: [
     ["პრემიუმ ვებსაიტების შექმნა", "წარმოაჩინეთ თქვენი პროდუქტი და სერვისები გასაგებად ნებისმიერ ეკრანზე."],
@@ -33,6 +35,7 @@ const services = {
     ["ვებაპლიკაციების შექმნა", "გახადეთ თქვენი პროდუქტი ან სერვისი ბრაუზერშივე ხელმისაწვდომი."],
     ["ვებსაიტის განახლება", "გახადეთ არსებული საიტი უფრო სწრაფი და მოსახერხებელი."],
     ["ტექნიკური მხარდაჭერა", "შეინარჩუნეთ საიტის გამართული მუშაობა რეგულარული მხარდაჭერით."],
+    ["გაყიდვების ზრდა", "აღმოაჩინეთ, სად წყვეტს მომხმარებელი შეძენას, გაუმარტივეთ გზა შეკვეთამდე და გაზომეთ ცვლილება."],
   ],
 };
 export function getServices(lang: Lang) {

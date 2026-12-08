@@ -33,7 +33,7 @@ export default async function ContactPage({ params }: Props) {
           </p>
           <ContactChannels lang={lang} />
         </div>
-        <Inquiry lang={lang} compact siteKey={contact.verificationSiteKey} />
+        <Inquiry lang={lang} compact siteKey={contact.verificationSiteKey} contactEmail={contact.email} />
       </section>
     </main>
   );
