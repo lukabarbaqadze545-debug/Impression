@@ -623,7 +623,7 @@ h2 em,
   text-underline-offset: 4px;
 }
 .work-live:hover { color: #103c85; }
-.case-live { margin-top: 22px; }
+.case-live { margin-bottom: 24px; }
 .service-section .section-pad {
   padding-top: 0;
 }
