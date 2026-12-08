@@ -869,7 +869,7 @@ h2 em,
   height: 10px;
   border: 1px solid #646f61;
 }
-.inquiry-layout h2 {
+.inquiry-layout > div > h2 {
   max-width: 7.5em;
 }
 .inquiry-layout > .section-note,

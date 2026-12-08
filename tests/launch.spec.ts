@@ -10,6 +10,7 @@ test("canonical links, social cards, privacy links and localized 404 are usable"
   await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", /\/ka\/contact$/);
   await expect(page.locator('meta[property="og:image:type"]')).toHaveAttribute("content", "image/jpeg");
   await expect(page.locator(".inquiry-steps h2")).toBeVisible();
+  await expect(page.locator(".inquiry-steps h2")).toHaveCSS("max-width", "none");
   expect((await request.get("/social-ka.jpg")).headers()["content-type"]).toBe("image/jpeg");
   expect((await request.get("/social-en.jpg")).status()).toBe(200);
   for (const url of ["/sitemap.xml", "/robots.txt"]) {
