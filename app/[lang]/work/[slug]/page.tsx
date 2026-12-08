@@ -10,7 +10,6 @@ import {
 import ProjectPreview from "@/components/ProjectPreview";
 import { pageMetadata } from "@/lib/metadata";
 type Props = { params: Promise<{ lang: Lang; slug: Project }> };
-export const dynamicParams = false;
 export function generateStaticParams() {
   return projects.map((slug) => ({ slug }));
 }

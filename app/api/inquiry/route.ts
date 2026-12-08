@@ -1,15 +1,17 @@
 import { createHash } from "node:crypto";
 import { readInquiryDelivery } from "@/lib/contact";
-import { getServices } from "@/lib/content";
-import { budgetLabel, goalLabel, parseInquiry } from "@/lib/inquiry";
+import { parseInquiry } from "@/lib/inquiry";
+import { inquiryEmail } from "@/lib/inquiry-email";
+import { hasSameOrigin, isJson, readJson } from "@/lib/request";
+import { workerBindings } from "@/lib/worker-bindings";
 export const runtime = "nodejs";
 const MAX_BYTES = 24576;
 const windowMs = 15 * 60 * 1000;
 const attempts = new Map<string, { count: number; expires: number }>();
-function json(status: number, code: string) {
+function json(status: number, code: string, retryAfter?: number) {
   return Response.json(
     { code },
-    { status, headers: { "Cache-Control": "no-store" } },
+    { status, headers: { "Cache-Control": "no-store", ...(retryAfter && { "Retry-After": String(retryAfter) }) } },
   );
 }
 function allowed(key: string) {
@@ -25,52 +27,13 @@ function allowed(key: string) {
   }
   return ++bucket.count <= 5;
 }
-async function body(request: Request) {
-  if (Number(request.headers.get("content-length")) > MAX_BYTES)
-    throw new RangeError();
-  const reader = request.body?.getReader();
-  if (!reader) throw new SyntaxError();
-  let size = 0;
-  const chunks: Uint8Array[] = [];
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_BYTES) {
-      await reader.cancel();
-      throw new RangeError();
-    }
-    chunks.push(value);
-  }
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-}
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  const publicHost = request.headers.get("host") || new URL(request.url).host;
-  let sameOrigin = false;
-  if (origin) {
-    try {
-      const source = new URL(origin);
-      const protocol = process.env.VERCEL || process.env.CONTACT_DEPLOYMENT === "netlify"
-        ? "https:"
-        : new URL(request.url).protocol;
-      sameOrigin =
-        source.origin === origin &&
-        source.protocol === protocol &&
-        (process.env.SITE_URL ? source.origin === new URL(process.env.SITE_URL).origin : source.host === publicHost);
-    } catch {
-      sameOrigin = false;
-    }
-  }
-  if (!sameOrigin) return json(403, "origin");
-  if (
-    request.headers.get("content-type")?.split(";")[0].trim() !==
-    "application/json"
-  )
-    return json(415, "format");
+  const limiter = workerBindings()?.INQUIRY_LIMITER;
+  if (!hasSameOrigin(request)) return json(403, "origin");
+  if (!isJson(request)) return json(415, "format");
   let value: unknown;
   try {
-    value = await body(request);
+    value = await readJson(request, MAX_BYTES);
   } catch (e) {
     return json(e instanceof RangeError ? 413 : 400, "invalid");
   }
@@ -80,15 +43,16 @@ export async function POST(request: Request) {
   if (!delivery) return json(503, "unconfigured");
   const { apiKey, from, recipient, secret } = delivery;
   try {
-    const ip = process.env.CONTACT_DEPLOYMENT === "netlify"
-      ? request.headers.get("x-nf-client-connection-ip")
-      : process.env.VERCEL
-        ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]
-        : "local";
-    const key = createHash("sha256")
-      .update(ip || "unknown")
-      .digest("hex");
-    if (!allowed(key)) return json(429, "limited");
+    const ip = limiter
+      ? request.headers.get("cf-connecting-ip")
+      : process.env.CONTACT_DEPLOYMENT === "netlify"
+        ? request.headers.get("x-nf-client-connection-ip")
+        : process.env.VERCEL
+          ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]
+          : "local";
+    const key = createHash("sha256").update(ip || "unknown").digest("hex");
+    const permitted = limiter ? (await limiter.limit({ key })).success : allowed(key);
+    if (!permitted) return json(429, "limited", limiter ? 60 : windowMs / 1000);
     if (secret) {
       if (!data.verification) return json(422, "verification");
       const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -99,23 +63,9 @@ export async function POST(request: Request) {
       });
       if (!check.ok) return json(503, "failed");
       const proof = await check.json();
-      if (proof.success !== true || proof.action !== "contact" || proof.hostname !== new URL(origin!).hostname)
+      if (proof.success !== true || proof.action !== "contact" || proof.hostname !== new URL(request.headers.get("origin")!).hostname)
         return json(422, "verification");
     }
-    const service = getServices("en").find((s) => s.id === data.service)?.title || "—";
-    const message = [
-      "Name: " + data.name,
-      "Company: " + (data.company || "—"),
-      "Reply email: " + data.email,
-      "Company website: " + (data.companyWebsite || "—"),
-      "Language: " + data.lang,
-      "Service: " + service,
-      "Goal: " + (goalLabel(data.goal, "en") || "—"),
-      "Estimated budget: " + budgetLabel(data.budget, "en"),
-      "Desired deadline: " + (data.deadline || "—"),
-      "",
-      data.description,
-    ].join("\n");
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -127,12 +77,15 @@ export async function POST(request: Request) {
         from,
         to: [recipient],
         reply_to: data.email,
-        subject: "IMPRESSION project inquiry — " + service,
-        text: message,
+        ...inquiryEmail(data),
       }),
       signal: AbortSignal.timeout(10000),
       cache: "no-store",
     });
+    if (response.status === 409) {
+      const conflict = await response.json().catch(() => null);
+      if (conflict?.name === "concurrent_idempotent_requests") return json(409, "retry", 2);
+    }
     if (!response.ok) return json(502, "failed");
     const result = await response.json();
     if (typeof result.id !== "string" || !result.id.trim())

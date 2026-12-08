@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { type Lang } from "./content";
-export const origin =
+export const origin = new URL(
   process.env.SITE_URL || process.env.URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
-    : "http://localhost:3000");
+    : "https://impression.impression-studio.workers.dev"),
+).origin;
 export function pageMetadata(
   lang: Lang,
   path: string,
@@ -12,7 +13,7 @@ export function pageMetadata(
   description: string,
 ): Metadata {
   const url = "/" + lang + path;
-  const social = lang === "ka" ? "/social.webp" : "/social-en.webp";
+  const social = lang === "ka" ? "/social-ka.jpg" : "/social-en.jpg";
   return {
     metadataBase: new URL(origin),
     title,
@@ -22,7 +23,7 @@ export function pageMetadata(
       languages: {
         en: "/en" + path,
         ka: "/ka" + path,
-        "x-default": "/en" + path,
+        "x-default": "/ka" + path,
       },
     },
     openGraph: {
@@ -32,8 +33,9 @@ export function pageMetadata(
       description,
       url,
       locale: lang === "ka" ? "ka_GE" : "en_US",
+      alternateLocale: [lang === "ka" ? "en_US" : "ka_GE"],
       images: [
-        { url: social, width: 1200, height: 630, alt: "IMPRESSION" },
+        { url: social, width: 1200, height: 630, type: "image/jpeg", alt: lang === "ka" ? "შთაბეჭდილება — IMPRESSION" : "IMPRESSION studio" },
       ],
     },
     twitter: {

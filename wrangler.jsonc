@@ -5,6 +5,13 @@
   "compatibility_date": "2026-08-04",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "keep_vars": true,
+  "ratelimits": [
+    {
+      "name": "INQUIRY_LIMITER",
+      "namespace_id": "34081",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

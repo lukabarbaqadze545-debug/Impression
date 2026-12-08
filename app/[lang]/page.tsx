@@ -67,7 +67,7 @@ export default async function Home({
                 <article className="work-item" key={p}>
                   <Link className="work-card" href={"/" + lang + "/work/" + p}>
                     <div className="art-frame">
-                      <ProjectArt project={p} lang={lang} />
+                      <ProjectArt project={p} lang={lang} sizes="(max-width: 760px) 90vw, (max-width: 1770px) 46vw, 820px" />
                     </div>
                     <div className="work-desc">
                       <div>

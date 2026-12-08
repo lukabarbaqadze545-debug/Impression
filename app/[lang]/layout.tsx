@@ -4,6 +4,9 @@ import Header from "@/components/Header";
 import Brand from "@/components/Brand";
 import Link from "next/link";
 import Motion from "@/components/Motion";
+import Consent, { ConsentSettingsButton } from "@/components/Consent";
+import SiteAnalytics from "@/components/SiteAnalytics";
+import { analyticsEnabled } from "@/lib/analytics";
 import { locales, pick } from "@/lib/content";
 import "../globals.css";
 export function generateStaticParams() {
@@ -36,17 +39,21 @@ export default async function Layout({
           {pick(lang, "Skip to content", "ძირითად შინაარსზე გადასვლა")}
         </a>
         <Header lang={lang} />
+        <Consent lang={lang} />
         {children}
         <footer>
           <div className="wrap footer-inner">
             <Brand lang={lang} />
             <Link href={"/" + lang + "/contact"}>{pick(lang, "Contact", "კონტაქტი")}</Link>
+            <Link href={"/" + lang + "/privacy"}>{pick(lang, "Privacy policy", "კონფიდენციალურობის პოლიტიკა")}</Link>
+            <ConsentSettingsButton lang={lang} />
             <a href="#main">
               {pick(lang, "Back to top", "დასაწყისში დაბრუნება")} ↑
             </a>
           </div>
         </footer>
         <Motion />
+        {analyticsEnabled && <SiteAnalytics />}
       </body>
     </html>
   );

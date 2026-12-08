@@ -1,8 +1,10 @@
 "use client";
 import ContactVerification from "./ContactVerification";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { getServices, pick, type Lang } from "@/lib/content";
 import { budgetLabel, budgetOptions, defaultBudget, goals, goalLabel, minDescriptionLength } from "@/lib/inquiry";
+import { inquiryAccepted } from "@/lib/analytics";
 export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey, contactEmail }: {
   lang: Lang;
   compact?: boolean;
@@ -13,6 +15,7 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
   const t = (en: string, ka: string) => pick(lang, en, ka);
   const budgetField = t("Estimated budget (GEL)", "სავარაუდო ბიუჯეტი (ლარი)");
   const deliveryNoteId = useId();
+  const privacyNoteId = useId();
   const [status, setStatus] = useState("");
   const busy = useRef(false);
   const identity = useRef({ key: "", id: "" });
@@ -68,9 +71,10 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
         form.reset();
         identity.current = { key: "", id: "" };
         setStatus("accepted");
+        window.dispatchEvent(new Event(inquiryAccepted));
       } else
         setStatus(
-          ["invalid", "limited", "unconfigured", "verification"].includes(result.code)
+          ["invalid", "limited", "unconfigured", "verification", "retry"].includes(result.code)
             ? result.code
             : "failed",
         );
@@ -145,8 +149,12 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
       "გადაამოწმეთ შევსებული ველები და კვლავ სცადეთ.",
     ),
     limited: t(
-      "Too many attempts. Please try again in 15 minutes.",
-      "მცდელობების რაოდენობა ამოიწურა. სცადეთ 15 წუთში.",
+      "Too many attempts. Your entries are still here. Please try again shortly.",
+      "მცდელობების რაოდენობა ამოიწურა. შევსებული ველები შენარჩუნებულია. სცადეთ ცოტა ხანში.",
+    ),
+    retry: t(
+      "This inquiry is still being processed. Wait a moment and retry to check its status.",
+      "განაცხადი ჯერ მუშავდება. ცოტა ხანს დაელოდეთ და სტატუსის შესამოწმებლად კვლავ სცადეთ.",
     ),
     unconfigured: t(
       "Email delivery is not configured yet. Your inquiry has not been sent.",
@@ -158,7 +166,7 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
     ),
   };
   return (
-    <form method="post" onSubmit={submit} className="inquiry-form" aria-describedby={sendingEnabled ? undefined : deliveryNoteId}>
+    <form method="post" onSubmit={submit} className="inquiry-form" aria-describedby={sendingEnabled ? privacyNoteId : `${deliveryNoteId} ${privacyNoteId}`}>
       {!sendingEnabled && (
         <p className="delivery-note wide" id={deliveryNoteId}>
           {contactEmail
@@ -192,7 +200,7 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
       </label>
       {compact && <label className="wide">
         {t("Company website (optional)", "კომპანიის ვებსაიტი (არასავალდებულო)")}
-        <input name="companyWebsite" type="url" autoComplete="url" maxLength={500} placeholder="https://" />
+        <input name="companyWebsite" type="url" inputMode="url" autoComplete="url" maxLength={500} />
       </label>}
       <label className={compact ? "wide" : undefined}>
         {compact ? t("Area of interest", "დაინტერესების მიმართულება") : t("Service", "სერვისი")}
@@ -252,9 +260,12 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
       {sendingEnabled && siteKey && <ContactVerification siteKey={siteKey} lang={lang} />}
-      {sendingEnabled && <p className="privacy-note wide">
-        {t("Your details are sent through our email provider so we can reply.", "თქვენი მონაცემები საპასუხო კომუნიკაციისთვის ელფოსტის სერვისით იგზავნება.")}
-      </p>}
+      <p className="privacy-note wide" id={privacyNoteId}>
+        {sendingEnabled
+          ? t("We use your details to respond. Resend handles email delivery.", "მონაცემებს თქვენს განაცხადზე საპასუხოდ ვიყენებთ. წერილს Resend აგზავნის.")
+          : t("Your entries stay on this page until you download the brief or send it from your email app.", "მონაცემები ამ გვერდზე რჩება, სანამ განაცხადს ჩამოტვირთავთ ან ელფოსტის აპიდან გააგზავნით.")}{" "}
+        <Link href={`/${lang}/privacy`}>{t("Privacy policy", "კონფიდენციალურობის პოლიტიკა")}</Link>
+      </p>
       <div className="form-bottom wide">
         {sendingEnabled && <button
           className="btn primary"
@@ -267,7 +278,7 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
           <span aria-hidden="true">+</span>
         </button>}
         {!sendingEnabled && offerEmail && (
-          <button className="btn primary" type="submit">
+          <button className="btn primary" type="submit" data-analytics-contact>
             {t("Open inquiry in email app", "განაცხადის ელფოსტაში გახსნა")}
           </button>
         )}
@@ -284,7 +295,7 @@ export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey
               {t("Open email app", "ელფოსტის გახსნა")}
             </a>
           ) : (
-            <button className="btn brief-download" type="button" onClick={event => {
+            <button className="btn brief-download" type="button" data-analytics-contact onClick={event => {
               const form = event.currentTarget.form;
               if (form) openEmail(form);
             }}>{t("Open inquiry in email app", "განაცხადის ელფოსტაში გახსნა")}</button>

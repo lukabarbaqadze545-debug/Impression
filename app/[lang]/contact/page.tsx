@@ -33,7 +33,7 @@ export default async function ContactPage({ params }: Props) {
             {t("We use your contact details to reply to your inquiry.", "საკონტაქტო მონაცემებს თქვენს განაცხადზე პასუხისთვის ვიყენებთ.")}
           </p>
           <ContactChannels lang={lang} />
-          <InquirySteps lang={lang} />
+          <InquirySteps lang={lang} heading="h2" />
         </div>
         <Inquiry lang={lang} compact sendingEnabled={Boolean(readInquiryDelivery())} siteKey={contact.verificationSiteKey} contactEmail={contact.email} />
       </section>

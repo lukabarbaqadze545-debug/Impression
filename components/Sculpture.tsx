@@ -33,7 +33,7 @@ export default function Sculpture({
       connection?: { saveData?: boolean; effectiveType?: string };
     };
     const lowPower = (navigator.hardwareConcurrency || 4) < 4 ||
-      connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType ?? "");
+      connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
     let active = true,
       visible = false,
       loading = false,

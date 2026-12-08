@@ -39,8 +39,10 @@ export type InquiryData = {
   submissionId: string;
   lang: string;
 };
+const replyAddress = /^[a-z\d!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z\d!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/i;
+
 export function parseInquiry(value: unknown): InquiryData | null {
-  if (!value || typeof value !== "object") return null;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
   const keys = [
     "name",
@@ -92,7 +94,7 @@ export function parseInquiry(value: unknown): InquiryData | null {
     name.length > 100 ||
     company.length > 150 ||
     email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    !replyAddress.test(email)
   )
     return null;
   if (
@@ -105,6 +107,7 @@ export function parseInquiry(value: unknown): InquiryData | null {
   if (
     description.length < minDescriptionLength ||
     description.length > 4000 ||
+    /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(description) ||
     !["en", "ka"].includes(lang) ||
     !/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(
       submissionId,

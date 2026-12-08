@@ -19,7 +19,7 @@ export default function ProjectPreview({ lang, project }: { lang: Lang; project:
       <div className="project-preview-stage">
         <div className={phone ? "project-device is-phone" : "project-device"}>
           <div className="project-device-bar" aria-hidden="true"><i /><i /><i /></div>
-          <div className="case-art"><ProjectArt project={project} lang={lang} /></div>
+          <div className="case-art"><ProjectArt project={project} lang={lang} sizes={phone ? "(max-width: 400px) 82vw, 320px" : "(max-width: 1770px) 89vw, 1530px"} /></div>
           {phone && (
             <div className="phone-preview-meta">
               {project === "georoute" ? (

@@ -44,7 +44,7 @@ export default function DesignComparison({ lang }: { lang: Lang }) {
             <p>{t("Mountain itinerary", "მთის მარშრუტი")}</p>
             <ol><li>{t("Gudauri", "გუდაური")}</li><li>{t("Kobi", "კობი")}</li><li>{t("Kazbegi", "ყაზბეგი")}</li></ol>
           </div>
-          <div className="comparison-new"><ProjectArt project="georoute" lang={lang} /></div>
+          <div className="comparison-new"><ProjectArt project="georoute" lang={lang} sizes="(max-width: 760px) 83vw, (max-width: 1770px) 87vw, 1530px" /></div>
           {reveal > 0 && reveal < 100 && <div className="comparison-divider"><span>‹ ›</span></div>}
         </div>
         <input type="range" min="0" max="100" value={reveal}

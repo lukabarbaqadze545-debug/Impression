@@ -1499,7 +1499,7 @@ body:has(.studio-view[open]) { overflow: hidden; }
   font-size: .88rem;
   line-height: 1.6;
 }
-.inquiry-steps h3 { font-size: .95rem; font-weight: 650; }
+.inquiry-steps :is(h2, h3) { font-size: .95rem; font-weight: 650; line-height: 1.6; letter-spacing: normal; margin: 0; }
 .inquiry-steps ol {
   display: grid;
   gap: 6px;
@@ -1862,6 +1862,42 @@ body:has(.studio-view[open]) { overflow: hidden; }
 }
 
 .inquiry-form label:focus-within { color: #1f51aa; }
+.privacy-note a, .policy-page a, .consent-dialog p a { text-decoration: underline; text-underline-offset: 3px; }
+.footer-inner > button, .footer-inner > a { min-height: 44px; display: inline-flex; align-items: center; text-align: left; }
+.footer-inner > button:hover { color: var(--accent); }
+.policy-page { max-width: 48rem; }
+.policy-page h1, .page-error h1 { font-size: clamp(1.9rem, 5vw, 4.2rem); line-height: 1.14; overflow-wrap: anywhere; }
+.policy-page h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); letter-spacing: -.035em; margin: 0 0 12px; }
+.policy-page section { margin-top: 28px; border-top: 1px solid #a7b6ce; padding-top: 22px; }
+.policy-page p + p { margin-top: 12px; }
+.page-error { min-height: 65vh; }
+.page-error h1 { margin-block: 14px 28px; }
+.consent-banner {
+  background: #122239;
+  color: #e7f2ff;
+  border-bottom: 1px solid #41628a;
+}
+.consent-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-block: 14px; }
+.consent-inner p { max-width: 55ch; font-size: .88rem; }
+.consent-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.consent-actions .btn { min-height: 44px; white-space: normal; }
+.consent-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90vw, 540px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+  overflow: auto;
+  padding: clamp(16px, 4vw, 30px);
+  border: 1px solid #4c6d93;
+  border-radius: 8px;
+  background: #122239;
+  color: #e7f2ff;
+}
+.consent-dialog::backdrop { background: #050b16b8; }
+.consent-dialog h2, :lang(ka) .consent-dialog h2 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.65rem); letter-spacing: -.03em; line-height: 1.28; }
+.consent-dialog p { margin-block: 14px; }
+.consent-dialog p a { color: #a1eaff; }
 .service-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .service-links a { min-height: 34px; display: inline-flex; align-items: center; }
 #conversion-study { scroll-margin-top: 18px; }
