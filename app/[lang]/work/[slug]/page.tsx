@@ -7,7 +7,7 @@ import {
   type Project,
   type Lang,
 } from "@/lib/content";
-import ProjectArt from "@/components/ProjectArt";
+import ProjectPreview from "@/components/ProjectPreview";
 import { pageMetadata } from "@/lib/metadata";
 type Props = { params: Promise<{ lang: Lang; slug: Project }> };
 export const dynamicParams = false;
@@ -46,9 +46,7 @@ export default async function Case({ params }: Props) {
           <em>.</em>
         </h1>
         <p className="case-lead">{c.description}</p>
-        <div className="case-art">
-          <ProjectArt project={slug} lang={lang} />
-        </div>
+        <ProjectPreview project={slug} lang={lang} />
       </div>
       <div className="light-section">
         <div className="wrap section-pad case-body">

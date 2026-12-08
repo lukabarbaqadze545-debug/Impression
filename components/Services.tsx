@@ -34,9 +34,17 @@ export default function Services({ lang }: { lang: Lang }) {
             <ServiceStudy id={s.id} />
             <div>
               <p>{s.detail}</p>
-              <a href={"?service=" + s.id + "#inquiry"}>
-                {pick(lang, "Discuss this service", "განვიხილოთ ეს სერვისი")} +
-              </a>
+              <div className="service-links">
+                <a href={"?service=" + s.id + "#inquiry"}>
+                  {pick(lang, "Discuss this service", "განვიხილოთ ეს სერვისი")} +
+                </a>
+                {s.id === "sales-growth" && (
+                  <a href="#conversion-study">{pick(lang, "Try the calculator", "გამოსცადეთ კალკულატორი")}</a>
+                )}
+                {s.id === "interactive" && (
+                  <a href="#lab">{pick(lang, "Explore the lab", "ნახეთ ლაბორატორია")}</a>
+                )}
+              </div>
             </div>
           </div>
         </details>

@@ -1679,3 +1679,152 @@ body:has(.studio-view[open]) { overflow: hidden; }
   .conversion-inputs select { min-height: 44px; }
   .inquiry-form :is(input:not([type="hidden"]), select, textarea) { font-size: 1rem; }
 }
+
+/* A continuous stage on desktop, an artwork-first stack on compact screens. */
+.hero-main {
+  grid-template-areas: ". stage" "copy stage" "actions stage" ". stage";
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 4%;
+  row-gap: 24px;
+}
+.hero-copy { grid-area: copy; align-self: end; }
+.hero-actions { grid-area: actions; align-self: start; margin-top: 0; }
+.hero-main > .stage { grid-area: stage; }
+.hero .intro { color: #bfd1e9; }
+.hero .stage-field {
+  background: radial-gradient(ellipse at 56% 50%, #25498765, transparent 61%),
+    radial-gradient(#709cdb35 1px, transparent 1px);
+  background-size: 100% 100%, 15px 15px;
+}
+.hero .stage-field::after { border-color: #6ebcff7a; }
+.hero .rotate { min-height: 42px; }
+.hero .sculpture-slot { inset: 3% -4%; }
+.design-comparison {
+  margin-block: 30px;
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid #355479;
+  border-radius: 10px;
+  background: #101d32;
+}
+.comparison-heading, .project-preview-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.comparison-heading h3 { margin-top: 10px; font-size: clamp(1.3rem, 2.5vw, 2.5rem); }
+.preview-switch { display: flex; gap: 4px; padding: 3px; border: 1px solid #3d597b; border-radius: 7px; }
+.preview-switch button {
+  padding: 7px 13px;
+  min-height: 44px;
+  border-radius: 4px;
+  color: #c5d8f4;
+  white-space: nowrap;
+  font-size: .875rem;
+}
+.preview-switch button[aria-pressed=true] { background: #25476a; color: #fff; }
+.comparison-frame { border: 1px solid #436186; border-radius: 7px; overflow: hidden; }
+.comparison-browser, .project-device-bar { display: flex; gap: 5px; align-items: center; padding: 10px; background: #0b182a; }
+.comparison-browser i, .project-device:not(.is-phone) .project-device-bar i {
+  width: 6px; height: 6px; border-radius: 50%; background: #5b7da5;
+}
+.comparison-browser span { margin-left: 10px; color: #a8c9f1; font-size: .77rem; }
+.comparison-canvas {
+  position: relative;
+  height: clamp(220px, 33vw, 480px);
+  isolation: isolate;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.comparison-old, .comparison-new { position: absolute; inset: 0; }
+.comparison-old {
+  display: grid;
+  align-content: center;
+  padding: clamp(14px, 4vw, 70px);
+  gap: 5px;
+  background: #eee9df;
+  color: #322e2a;
+}
+.comparison-old span { color: #574438; font-size: .85rem; }
+.comparison-old p { font-size: clamp(1rem, 2.7vw, 2.3rem); font-weight: 700; max-width: 17ch; }
+.comparison-old ol { margin: 6px 0 0; padding-inline-start: 23px; }
+.comparison-new { clip-path: inset(0 0 0 calc(100% - var(--reveal))); }
+.comparison-divider {
+  position: absolute;
+  left: calc(100% - var(--reveal));
+  inset-block: 0;
+  width: 2px;
+  background: #d7faff;
+  transform: translateX(-50%);
+}
+.comparison-divider span {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #c3ebff;
+  border-radius: 50%;
+  color: #fff;
+  background: #133050;
+}
+.comparison-frame input { display: block; width: calc(100% - 28px); margin: 0 14px; height: 44px; accent-color: #70d8ff; }
+.comparison-caption { margin-top: 12px; color: #c2d2eb; font-size: .9rem; }
+.project-preview-stage { background: radial-gradient(ellipse at center, #1b3555 0%, #0a1728 72%); padding: clamp(9px, 3vw, 36px); display: grid; place-items: center; border: 1px solid #2d4c70; border-radius: 8px; }
+.project-device { min-width: 0; width: 100%; overflow: hidden; border: 1px solid #56799e; border-radius: 9px; background: #0b182a; }
+.project-device .case-art { aspect-ratio: 1.95; }
+.project-device.is-phone { width: min(100%, 320px); border-radius: 22px; padding: 5px; }
+.project-device.is-phone .project-device-bar { justify-content: center; }
+.project-device.is-phone .project-device-bar i:first-child { width: 45px; height: 5px; background: #6082a1; border-radius: 12px; }
+.project-device.is-phone .case-art { aspect-ratio: 1.38; border-radius: 13px; }
+.project-device.is-phone .project-art__map { scale: .99; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-device { transition: width .38s cubic-bezier(.21,.72,.25,1), border-radius .38s; }
+  .hero .stage-field::before { animation: orbit-reveal .9s ease-out both; }
+}
+@media (max-width: 840px) {
+  .hero { min-height: 0; }
+  .hero-main {
+    grid-template-areas: "copy" "stage" "actions";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: 10px;
+    padding-block: 24px 16px;
+  }
+  .hero-copy h1, :lang(ka) .hero-copy h1 { margin: 12px 0; }
+  .hero-copy { max-width: 40rem; }
+  .hero .intro { font-size: .95rem; line-height: 1.5; }
+  .hero-main > .stage { height: clamp(224px, 61vw, 330px); }
+  .hero .sculpture-slot { inset: 34px -3% 32px; }
+  .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-actions .btn { width: 100%; min-height: 46px; justify-content: center; }
+  .comparison-heading, .project-preview-toolbar { align-items: start; flex-wrap: wrap; }
+  .comparison-heading .preview-switch { margin-left: auto; }
+  .comparison-old { align-content: start; padding-top: 22px; }
+}
+
+.inquiry-form label:focus-within { color: #1f51aa; }
+.service-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.service-links a { min-height: 34px; display: inline-flex; align-items: center; }
+#conversion-study { scroll-margin-top: 18px; }
+
+.phone-preview-meta {
+  padding: 14px;
+  color: #d5e7fb;
+}
+.phone-preview-meta p { margin-bottom: 8px; font-weight: 650; color: #f1f6fd; }
+.phone-preview-meta ol { display: grid; gap: 5px; list-style: none; }
+.phone-preview-meta li { display: flex; align-items: center; gap: 9px; font-size: .87rem; }
+.phone-preview-meta li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #ef905e;
+  border-radius: 50%;
+}
+.phone-preview-meta span { font-size: .87rem; }

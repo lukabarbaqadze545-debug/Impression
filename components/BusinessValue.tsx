@@ -1,3 +1,4 @@
+import DesignComparison from "./DesignComparison";
 import ConversionStudy from "./ConversionStudy";
 import { pick, type Lang } from "@/lib/content";
 
@@ -23,6 +24,7 @@ export default function BusinessValue({ lang }: { lang: Lang }) {
             <ul>{changes.map(change => <li key={change[side]}>{change[side]}</li>)}</ul>
           </div>)}
         </div>
+        <DesignComparison lang={lang} />
         <ConversionStudy lang={lang} />
       </div>
     </section>

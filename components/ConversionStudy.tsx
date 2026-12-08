@@ -23,7 +23,7 @@ export default function ConversionStudy({ lang }: { lang: Lang }) {
     String(value).replace(/\B(?=(\d{3})+(?!\d))/g, lang === "ka" ? "\u00a0" : ",");
 
   return (
-    <div className="conversion-study">
+    <div id="conversion-study" className="conversion-study">
       <div className="conversion-inputs">
         <p className="study-caption"><i />{t("Illustrative simulation", "საილუსტრაციო სიმულაცია")}</p>
         <h3>{t("What could a better conversion rate change?", "რას ცვლის უკეთესი კონვერსია?")}</h3>

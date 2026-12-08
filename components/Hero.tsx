@@ -47,16 +47,6 @@ export default function Hero({ lang }: { lang: Lang }) {
               "აჩვენეთ, რა გამოგარჩევთ. მომხმარებელს გაუმარტივეთ არჩევა, დაკავშირება და შეძენა.",
             )}
           </p>
-          <div className="hero-actions">
-            <a className="btn primary" href="#work">
-              <i className="squares" aria-hidden="true" />
-              {t("Explore our work", "ნახეთ პროექტები")}
-            </a>
-            <a className="btn secondary" href={"/" + lang + "/contact"}>
-              {t("Discuss your project", "განვიხილოთ თქვენი პროექტი")}
-              <span aria-hidden="true">+</span>
-            </a>
-          </div>
         </div>
         <div className="stage">
           <div className="stage-field" aria-hidden="true" />
@@ -112,6 +102,16 @@ export default function Hero({ lang }: { lang: Lang }) {
             </button>
           </div>
         </div>
+          <div className="hero-actions">
+            <a className="btn primary" href="#work">
+              <i className="squares" aria-hidden="true" />
+              {t("Explore our work", "ნახეთ პროექტები")}
+            </a>
+            <a className="btn secondary" href={"/" + lang + "/contact"}>
+              {t("Start a project", "დავიწყოთ პროექტი")}
+              <span aria-hidden="true">+</span>
+            </a>
+          </div>
       </div>
       <dialog ref={viewer} className="studio-view" aria-labelledby="studio-view-title" onClose={() => setViewing(false)}>
         <div className="studio-toolbar">

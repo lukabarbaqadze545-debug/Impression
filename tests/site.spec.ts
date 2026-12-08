@@ -39,7 +39,7 @@ test("service selection and honest unconfigured email state", async ({
       await row.locator("summary").click();
     await expect(row.locator(".service-detail p")).toBeVisible();
   }
-  await rows.last().locator("a").click();
+  await rows.last().locator("a[href*=inquiry]").click();
   await expect(page.locator("[name=service]")).toHaveValue("sales-growth");
   await page.getByRole("button", { name: "Send inquiry" }).click();
   await expect(page.locator("[name=name]")).toBeFocused();
@@ -127,7 +127,8 @@ test("reduced motion and unavailable WebGL both retain manual rotation", async (
 });
 
 test("mobile menu, keyboard and responsive languages", async ({ page }) => {
-  for (const width of [320, 390, 768, 840, 841, 1024]) {
+  test.setTimeout(60000);
+  for (const width of [320, 360, 390, 430, 768, 840, 841, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     for (const lang of ["en", "ka"]) {
       await page.goto("/" + lang);
@@ -321,4 +322,36 @@ test("growth simulation updates both scenarios from the same traffic", async ({ 
   await expect(totals.first()).toHaveText("70 → 150");
   await study.getByRole("link", { name: "Discuss sales growth" }).click();
   await expect(page.locator("[name=service]")).toHaveValue("sales-growth");
+});
+
+test("comparison supports touch presets and keyboard adjustments", async ({ page }) => {
+  await page.goto("/ka#outcomes");
+  const section = page.locator(".design-comparison");
+  const reveal = section.getByRole("slider");
+  await expect(reveal).toHaveValue("58");
+  await section.getByRole("button", { name: "მანამდე" }).click();
+  await expect(reveal).toHaveValue("0");
+  await reveal.press("ArrowRight");
+  await expect(reveal).toHaveValue("1");
+  await section.getByRole("button", { name: "შემდეგ" }).click();
+  await expect(reveal).toHaveValue("100");
+  const canvas = section.locator(".comparison-canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds = await canvas.boundingBox();
+  expect(bounds).not.toBeNull();
+  await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds!.x + bounds!.width / 4, bounds!.y + bounds!.height / 2);
+  await page.mouse.up();
+  await expect(reveal).toHaveValue("75");
+});
+
+test("project previews switch between desktop and phone layouts", async ({ page }) => {
+  await page.goto("/en/work/georoute");
+  const preview = page.locator(".project-preview");
+  await expect(preview.getByRole("button", { name: "Desktop" })).toHaveAttribute("aria-pressed", "true");
+  await preview.getByRole("button", { name: "Mobile" }).click();
+  await expect(preview.locator(".project-device")).toHaveClass(/is-phone/);
+  await preview.getByRole("button", { name: "Desktop" }).click();
+  await expect(preview.locator(".project-device")).not.toHaveClass(/is-phone/);
 });

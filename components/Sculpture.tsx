@@ -28,7 +28,12 @@ export default function Sculpture({
       image = poster.current;
     if (!root || !layer || !image) return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const lowPower = (navigator.hardwareConcurrency || 4) < 4;
+    const finePointer = window.matchMedia("(pointer: fine)");
+    const { connection } = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    const lowPower = (navigator.hardwareConcurrency || 4) < 4 ||
+      connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType ?? "");
     let active = true,
       visible = false,
       loading = false,
@@ -127,7 +132,7 @@ export default function Sculpture({
       void update();
     };
     const onScroll = () => {
-      if (!interactive || !visible || media.matches) return;
+      if (!interactive || !visible || media.matches || !finePointer.matches) return;
       scroll = Math.min(
         0.32,
         Math.max(
@@ -180,7 +185,7 @@ export default function Sculpture({
     >
       <div ref={poster} style={surface}>
         <picture style={{ display: "block", height: "100%" }}>
-          <source media="(max-width: 760px)" srcSet="/sculpture-small.webp" />
+          <source media="(max-width: 840px)" srcSet="/sculpture-small.webp" />
           <Image
             src="/sculpture.webp"
             alt=""

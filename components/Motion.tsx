@@ -5,17 +5,18 @@ export default function Motion() {
   const path = usePathname();
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const desktop = matchMedia("(pointer: fine) and (min-width: 900px)");
     let canceled = false;
     let teardown = () => {};
     async function start() {
-      if (media.matches) return;
+      if (media.matches || !desktop.matches) return;
       const [{ default: Lenis }, { gsap }, { ScrollTrigger }] =
         await Promise.all([
           import("lenis"),
           import("gsap"),
           import("gsap/ScrollTrigger"),
         ]);
-      if (canceled || media.matches) return;
+      if (canceled || media.matches || !desktop.matches) return;
       gsap.registerPlugin(ScrollTrigger);
       const lenis = new Lenis({
         autoRaf: true,
@@ -67,7 +68,7 @@ export default function Motion() {
       };
     }
     function arm() {
-      if (!media.matches)
+      if (!media.matches && desktop.matches)
         window.addEventListener("scroll", start, { once: true, passive: true });
     }
     arm();
@@ -77,10 +78,12 @@ export default function Motion() {
       arm();
     }
     media.addEventListener("change", change);
+    desktop.addEventListener("change", change);
     return () => {
       canceled = true;
       window.removeEventListener("scroll", start);
       media.removeEventListener("change", change);
+      desktop.removeEventListener("change", change);
       teardown();
     };
   }, [path]);
