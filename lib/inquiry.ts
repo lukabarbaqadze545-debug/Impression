@@ -1,5 +1,6 @@
 import { pick, serviceIds, type Lang } from "./content";
 export const defaultBudget = "undecided";
+export const minDescriptionLength = 5;
 export const budgetOptions = [
   { value: defaultBudget, en: "To be agreed", ka: "შევთანხმდებით" },
   { value: "gel-2000", en: "Up to 2,000 GEL", ka: "2000 ლარამდე" },
@@ -43,9 +44,7 @@ export function parseInquiry(value: unknown): InquiryData | null {
   const record = value as Record<string, unknown>;
   const keys = [
     "name",
-    "company",
     "email",
-    "service",
     "budget",
     "description",
     "deadline",
@@ -58,7 +57,7 @@ export function parseInquiry(value: unknown): InquiryData | null {
     if (typeof record[key] !== "string") return null;
     result[key] = record[key].trim();
   }
-  for (const optional of ["companyWebsite", "verification"] as const) {
+  for (const optional of ["company", "service", "companyWebsite", "verification"] as const) {
     const field = record[optional];
     if (field !== undefined && typeof field !== "string") return null;
     result[optional] = field?.trim() ?? "";
@@ -99,12 +98,12 @@ export function parseInquiry(value: unknown): InquiryData | null {
   if (
     /[\u0000-\u001f]/u.test(name + company + email) ||
     website ||
-    !serviceIds.some((v) => v === service) ||
+    (service && !serviceIds.some((v) => v === service)) ||
     !budgetOptions.some(option => option.value === budget)
   )
     return null;
   if (
-    description.length < 20 ||
+    description.length < minDescriptionLength ||
     description.length > 4000 ||
     !["en", "ka"].includes(lang) ||
     !/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(

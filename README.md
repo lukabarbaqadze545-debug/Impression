@@ -34,7 +34,7 @@ Netlify-ის Free გეგმაზე აირჩიეთ **Import an exis
 
 ## Vercel-ზე გაგზავნის ჩართვა
 
-არსებული Vercel პროექტის Production გარემოში დაამატეთ `RESEND_API_KEY`, `INQUIRY_FROM` და `INQUIRY_TO`. `INQUIRY_FROM` უნდა ეკუთვნოდეს Resend-ში დადასტურებულ დომენს. თუ მიმღები საჯარო საკონტაქტო მისამართიცაა, `INQUIRY_TO`-ს ნაცვლად გამოდგება `CONTACT_EMAIL`. Turnstile-ის გამოყენებისას ორივე ცვლადი დაამატეთ. ახალი deployment-ის შემდეგ გადაამოწმეთ განაცხადი მიმღების საფოსტო ყუთში.
+არსებული Vercel პროექტის Production გარემოში დაამატეთ `RESEND_API_KEY`, `INQUIRY_FROM` და `INQUIRY_TO`. `INQUIRY_FROM` უნდა ეკუთვნოდეს Resend-ში დადასტურებულ დომენს. თუ მიმღები საჯარო საკონტაქტო მისამართიცაა, `INQUIRY_TO`-ს ნაცვლად გამოდგება `CONTACT_EMAIL`. `CONTACT_EMAIL` შეგიძლიათ მიუთითოთ დამოუკიდებელ ბიზნესმისამართადაც. ის საიტზე გამოჩნდება და ფორმას წერილის ტექსტის მომზადება შეეძლება სერვერული მიწოდების გარეშეც. Turnstile-ის გამოყენებისას ორივე ცვლადი დაამატეთ. ახალი deployment-ის შემდეგ გადაამოწმეთ განაცხადი მიმღების საფოსტო ყუთში.
 
 [Vercel-ის გარემოს ცვლადები](https://vercel.com/docs/environment-variables/managing-environment-variables) · [Resend-ის დომენები](https://resend.com/docs/dashboard/domains/introduction)
 
@@ -43,11 +43,11 @@ Netlify-ის Free გეგმაზე აირჩიეთ **Import an exis
 ```bash
 npm run lint
 npm run typecheck
-npm run build
+RESEND_API_KEY=test-placeholder INQUIRY_FROM=from@example.test INQUIRY_TO=to@example.test CONTACT_EMAIL=hello@example.test npm run build
 npx playwright install chromium
 npm test
 ```
 
-Playwright პორტზე 3180 ამოწმებს production build-ს. საკონტაქტო ტესტები იყენებს პროვაიდერების სატესტო პასუხებს და რეალურ ფოსტას არ აგზავნის.
+Playwright პორტზე 3180 ამოწმებს production build-ს. ზემოთ მოყვანილი სატესტო მნიშვნელობები ფორმის გაგზავნის ინტერფეისს რთავს. ტესტები იყენებს ელფოსტის სერვისის სიმულირებულ პასუხებს.
 
 ვიდეოს ხელახლა ასაწყობად გაუშვით საიტი პორტზე 3000 და გამოიყენეთ `node scripts/render-reel.mjs --growth`. მუსიკა სინთეზირებულია პროექტისთვის და მესამე მხარის სემპლებს არ შეიცავს. საჭიროა Playwright-ის Chromium, Python 3 და FFmpeg. ვიდეო და მისი შუალედური ფაილები ინახება `artifacts/`-ში.

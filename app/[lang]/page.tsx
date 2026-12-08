@@ -2,11 +2,12 @@ import Link from "next/link";
 import Hero from "@/components/Hero";
 import BusinessValue from "@/components/BusinessValue";
 import ContactChannels from "@/components/ContactChannels";
+import InquirySteps from "@/components/InquirySteps";
 import Services from "@/components/Services";
 import ProjectArt from "@/components/ProjectArt";
 import Lab from "@/components/Lab";
 import Inquiry from "@/components/Inquiry";
-import { contact } from "@/lib/contact";
+import { contact, readInquiryDelivery } from "@/lib/contact";
 import { pick, projects, projectCopy, type Lang } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 export async function generateMetadata({
@@ -41,11 +42,10 @@ export default async function Home({
     <main id="main">
       <Hero lang={lang} />
       <nav className="mobile-quick-links" aria-label={t("Quick links", "სწრაფი ბმულები")}>
-        <a href="#outcomes">{t("Growth calculator", "ზრდის კალკულატორი")}</a>
+        <a href="#work">{t("Projects", "პროექტები")}</a>
         <a href="#services">{t("Services", "სერვისები")}</a>
         <Link href={"/" + lang + "/contact"}>{t("Contact", "კონტაქტი")}</Link>
       </nav>
-      <BusinessValue lang={lang} />
       <section id="work" className="light-section">
         <div className="wrap section-pad">
           <div className="section-head">
@@ -64,25 +64,26 @@ export default async function Home({
             {projects.map((p) => {
               const copy = projectCopy(p, lang);
               return (
-                <Link
-                  className="work-card"
-                  key={p}
-                  href={"/" + lang + "/work/" + p}
-                >
-                  <div className="art-frame">
-                    <ProjectArt project={p} lang={lang} />
-                  </div>
-                  <div className="work-desc">
-                    <div>
-                      <p className="eyebrow">{copy.category}</p>
-                      <h3>{copy.name}</h3>
+                <article className="work-item" key={p}>
+                  <Link className="work-card" href={"/" + lang + "/work/" + p}>
+                    <div className="art-frame">
+                      <ProjectArt project={p} lang={lang} />
                     </div>
-                    <span className="round-plus" aria-hidden="true">
-                      +
-                    </span>
-                  </div>
-                  <p className="work-summary">{copy.description}</p>
-                </Link>
+                    <div className="work-desc">
+                      <div>
+                        <p className="eyebrow">{copy.category}</p>
+                        <h3>{copy.name}</h3>
+                      </div>
+                      <span className="round-plus" aria-hidden="true">+</span>
+                    </div>
+                    <p className="work-summary">{copy.description}</p>
+                  </Link>
+                  {copy.liveUrl && (
+                    <a className="work-live" href={copy.liveUrl}>
+                      {t("Open GeoRoute", "გახსენით GeoRoute")} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </article>
               );
             })}
           </div>
@@ -106,6 +107,7 @@ export default async function Home({
           </div>
         </div>
       </section>
+      <BusinessValue lang={lang} />
       <section id="lab">
         <div className="wrap section-pad">
           <div className="section-head">
@@ -142,14 +144,15 @@ export default async function Home({
             </h2>
             <p className="section-note">
               {t(
-                "Tell us what should improve for your customers. You can save a copy of your brief or send it by email.",
-                "გვითხარით, რა გსურთ გაუმჯობესდეს თქვენი მომხმარებლებისთვის. განაცხადის ასლი შეგიძლიათ შეინახოთ ან ელფოსტით გამოგვიგზავნოთ.",
+                "Tell us what you want to improve for your customers.",
+                "გვითხარით, რა გსურთ გაუმჯობესდეს თქვენი მომხმარებლებისთვის.",
               )}
             </p>
             <ContactChannels lang={lang} />
+            <InquirySteps lang={lang} />
             <Link className="contact-social" href={"/" + lang + "/contact"}>{t("Contact page", "საკონტაქტო გვერდი")}</Link>
           </div>
-          <Inquiry lang={lang} siteKey={contact.verificationSiteKey} contactEmail={contact.email} />
+          <Inquiry lang={lang} sendingEnabled={Boolean(readInquiryDelivery())} siteKey={contact.verificationSiteKey} contactEmail={contact.email} />
         </div>
       </section>
     </main>

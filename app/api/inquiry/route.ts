@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { contact } from "@/lib/contact";
+import { readInquiryDelivery } from "@/lib/contact";
 import { getServices } from "@/lib/content";
 import { budgetLabel, goalLabel, parseInquiry } from "@/lib/inquiry";
 export const runtime = "nodejs";
@@ -76,11 +76,9 @@ export async function POST(request: Request) {
   }
   const data = parseInquiry(value);
   if (!data) return json(422, "invalid");
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.INQUIRY_FROM?.trim();
-  const recipient = process.env.INQUIRY_TO?.trim() || contact.email;
-  if (!apiKey || !from || !recipient)
-    return json(503, "unconfigured");
+  const delivery = readInquiryDelivery();
+  if (!delivery) return json(503, "unconfigured");
+  const { apiKey, from, recipient, secret } = delivery;
   try {
     const ip = process.env.CONTACT_DEPLOYMENT === "netlify"
       ? request.headers.get("x-nf-client-connection-ip")
@@ -91,9 +89,6 @@ export async function POST(request: Request) {
       .update(ip || "unknown")
       .digest("hex");
     if (!allowed(key)) return json(429, "limited");
-    const secret = process.env.TURNSTILE_SECRET_KEY;
-    if (process.env.CONTACT_DEPLOYMENT === "netlify" && !secret)
-      return json(503, "unconfigured");
     if (secret) {
       if (!data.verification) return json(422, "verification");
       const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -107,7 +102,7 @@ export async function POST(request: Request) {
       if (proof.success !== true || proof.action !== "contact" || proof.hostname !== new URL(origin!).hostname)
         return json(422, "verification");
     }
-    const service = getServices("en").find((s) => s.id === data.service)!.title;
+    const service = getServices("en").find((s) => s.id === data.service)?.title || "—";
     const message = [
       "Name: " + data.name,
       "Company: " + (data.company || "—"),

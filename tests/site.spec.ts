@@ -9,10 +9,17 @@ for (const lang of ["en", "ka"]) {
     await page.locator(".hero-actions a").first().click();
     await expect(page).toHaveURL(/#work$/);
     await expect(page.locator(".work-card")).toHaveCount(2);
+    await expect(page.locator(".work-live")).toHaveAttribute("href", "https://geo-route-2.vercel.app/");
+    expect(await page.locator("main").evaluate(main => {
+      const sections = Array.from(main.children);
+      return sections.indexOf(main.querySelector("#work")!) < sections.indexOf(main.querySelector("#outcomes")!);
+    })).toBe(true);
     for (const [i, slug] of ["georoute", "partisano"].entries()) {
       await page.locator(".work-card").nth(i).click();
       await expect(page).toHaveURL(new RegExp(lang + "/work/" + slug + "$"));
       await expect(page.locator(".case-body article")).toHaveCount(3);
+      if (slug === "georoute")
+        await expect(page.locator(".case-live")).toHaveAttribute("href", "https://geo-route-2.vercel.app/");
       await page.locator(".back").click();
     }
     await page.locator(".work-card").nth(1).click();
@@ -56,6 +63,7 @@ test("service selection and honest unconfigured email state", async ({
     "has not been sent",
   );
   await expect(page.locator("[name=name]")).toHaveValue("Integration Test");
+  await expect(page.getByRole("button", { name: "Open inquiry in email app" })).toBeVisible();
 });
 
 test("all five lab controls change their output", async ({ page }) => {
@@ -284,18 +292,18 @@ test("standalone Contact validates and submits the requested fields", async ({ p
   await expect(page.getByRole("heading", { name: "Contact." })).toBeVisible();
   const form = page.locator(".inquiry-form");
   await expect(form.getByLabel("Company website (optional)")).toBeVisible();
+  await expect(form.locator("[required]")).toHaveCount(3);
+  await expect(page.locator(".inquiry-steps li")).toHaveCount(3);
   const budget = form.getByRole("combobox", { name: "Estimated budget (GEL)" });
   await expect(budget).toHaveValue("undecided");
   await budget.selectOption("gel-15000");
   await form.locator("input[name=name]").fill("Contact Test");
-  await form.locator("input[name=company]").fill("Example Company");
   await form.locator("input[name=email]").fill("contact@example.test");
   await form.locator("input[name=companyWebsite]").fill("https://example.test");
-  await form.locator("select[name=service]").selectOption("websites");
   await form.locator("textarea").fill("We would like to discuss a company website.");
   await page.route("**/api/inquiry", async (route) => {
     expect(route.request().postDataJSON()).toMatchObject({
-      companyWebsite: "https://example.test", service: "websites", budget: "gel-15000", lang: "en",
+      company: "", companyWebsite: "https://example.test", service: "", budget: "gel-15000", lang: "en",
     });
     await route.fulfill({ json: { code: "accepted" } });
   });

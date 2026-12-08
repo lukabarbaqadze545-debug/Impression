@@ -20,5 +20,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+        env:
+          RESEND_API_KEY: test-placeholder
+          INQUIRY_FROM: from@example.test
+          INQUIRY_TO: to@example.test
+          CONTACT_EMAIL: hello@example.test
       - run: npx playwright install --with-deps chromium
       - run: npm test

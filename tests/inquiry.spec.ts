@@ -41,7 +41,7 @@ test("server rejects wrong origin, unsupported media, oversized body and invalid
     { email: "invalid" },
     { service: "unknown" },
     { budget: "unknown" },
-    { description: "short" },
+    { description: "no" },
     { deadline: "2027-02-30" },
     { submissionId: "bad" },
   ]) {
@@ -70,13 +70,17 @@ test("provider acknowledgement, errors and quota use simulated transport", async
       expect(url).toBe("https://api.resend.com/emails");
       const email = JSON.parse(String(init?.body));
       expect(email.reply_to).toBe(data.email);
+      expect(email.text).toContain("Company: —");
+      expect(email.text).toContain("Service: —");
       expect(email.text).toContain("Estimated budget: Up to 5,000 GEL");
       expect(new Headers(init?.headers).get("Idempotency-Key")).toBe(
         "forma/" + data.submissionId,
       );
       return Response.json({ id: "test-message" });
     };
-    expect(await (await POST(req({ ...data, budget: "gel-5000" }))).json()).toEqual({ code: "accepted" });
+    expect(await (await POST(req({
+      ...data, company: "", service: "", description: "Guide", budget: "gel-5000",
+    }))).json()).toEqual({ code: "accepted" });
     global.fetch = async () => Response.json({});
     expect((await POST(req(data))).status).toBe(502);
     global.fetch = async () => new Response(null, { status: 429 });
@@ -114,6 +118,7 @@ test("production bot verification gates email delivery", async () => {
     process.env = {
       ...originalEnv, SITE_URL: "https://impression.example", CONTACT_DEPLOYMENT: "netlify",
       RESEND_API_KEY: "test-key", INQUIRY_FROM: "from@example.test", INQUIRY_TO: "to@example.test",
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: "test-site-key",
     };
     delete process.env.TURNSTILE_SECRET_KEY;
     expect((await POST(deployed.clone())).status).toBe(503);

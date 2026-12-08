@@ -1,6 +1,7 @@
 import Inquiry from "@/components/Inquiry";
 import ContactChannels from "@/components/ContactChannels";
-import { contact } from "@/lib/contact";
+import InquirySteps from "@/components/InquirySteps";
+import { contact, readInquiryDelivery } from "@/lib/contact";
 import { pick, type Lang } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -29,11 +30,12 @@ export default async function ContactPage({ params }: Props) {
             {t("Tell us what you want to improve and what is getting in the way today.", "მოგვწერეთ, რისი გაუმჯობესება გსურთ და რა გიშლით ხელს დღეს.")}
           </p>
           <p className="contact-note">
-            {t("We use the details you provide to respond to your request by email.", "მითითებულ მონაცემებს თქვენი მოთხოვნის საპასუხოდ ვიყენებთ. პასუხს ელფოსტით მიიღებთ.")}
+            {t("We use your contact details to reply to your inquiry.", "საკონტაქტო მონაცემებს თქვენს განაცხადზე პასუხისთვის ვიყენებთ.")}
           </p>
           <ContactChannels lang={lang} />
+          <InquirySteps lang={lang} />
         </div>
-        <Inquiry lang={lang} compact siteKey={contact.verificationSiteKey} contactEmail={contact.email} />
+        <Inquiry lang={lang} compact sendingEnabled={Boolean(readInquiryDelivery())} siteKey={contact.verificationSiteKey} contactEmail={contact.email} />
       </section>
     </main>
   );

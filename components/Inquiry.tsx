@@ -1,16 +1,18 @@
 "use client";
 import ContactVerification from "./ContactVerification";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { getServices, pick, type Lang } from "@/lib/content";
-import { budgetLabel, budgetOptions, defaultBudget, goals, goalLabel } from "@/lib/inquiry";
-export default function Inquiry({ lang, compact = false, siteKey, contactEmail }: {
+import { budgetLabel, budgetOptions, defaultBudget, goals, goalLabel, minDescriptionLength } from "@/lib/inquiry";
+export default function Inquiry({ lang, compact = false, sendingEnabled, siteKey, contactEmail }: {
   lang: Lang;
   compact?: boolean;
+  sendingEnabled: boolean;
   siteKey?: string;
   contactEmail?: string;
 }) {
   const t = (en: string, ka: string) => pick(lang, en, ka);
   const budgetField = t("Estimated budget (GEL)", "სავარაუდო ბიუჯეტი (ლარი)");
+  const deliveryNoteId = useId();
   const [status, setStatus] = useState("");
   const busy = useRef(false);
   const identity = useRef({ key: "", id: "" });
@@ -34,6 +36,10 @@ export default function Inquiry({ lang, compact = false, siteKey, contactEmail }
     event.preventDefault();
     if (busy.current) return;
     const form = event.currentTarget;
+    if (!sendingEnabled) {
+      openEmail(form);
+      return;
+    }
     const fields = Object.fromEntries(new FormData(form));
     const verification = String(fields["cf-turnstile-response"] ?? "");
     delete fields["cf-turnstile-response"];
@@ -117,6 +123,9 @@ export default function Inquiry({ lang, compact = false, siteKey, contactEmail }
     window.location.assign(`mailto:${contactEmail}?subject=${subject}&body=${body}`);
   }
 
+  const offerEmail = Boolean(contactEmail) && (
+    !sendingEnabled || ["unconfigured", "failed", "verification", "limited", "emailLong"].includes(status)
+  );
   const messages: Record<string, string> = {
     emailLong: t(
       "Download your brief and attach it to an email so the full text reaches us.",
@@ -149,7 +158,14 @@ export default function Inquiry({ lang, compact = false, siteKey, contactEmail }
     ),
   };
   return (
-    <form onSubmit={submit} className="inquiry-form">
+    <form method="post" onSubmit={submit} className="inquiry-form" aria-describedby={sendingEnabled ? undefined : deliveryNoteId}>
+      {!sendingEnabled && (
+        <p className="delivery-note wide" id={deliveryNoteId}>
+          {contactEmail
+            ? t("Send your inquiry from your email app. We’ll prepare the draft for you.", "განაცხადი ელფოსტის აპიდან გამოგვიგზავნეთ. წერილის ტექსტს ფორმა თავად მოამზადებს.")
+            : t("Online inquiries are temporarily unavailable. You can save a copy of your brief below.", "განაცხადის გაგზავნა დროებით მიუწვდომელია. შევსებული განაცხადის ასლი შეგიძლიათ ჩამოტვირთოთ.")}
+        </p>
+      )}
       <label>
         {t("Full name", "სახელი და გვარი")} *
         <input
@@ -161,8 +177,8 @@ export default function Inquiry({ lang, compact = false, siteKey, contactEmail }
         />
       </label>
       <label>
-        {t("Company name", "კომპანიის დასახელება")}{compact ? " *" : ""}
-        <input required={compact} name="company" autoComplete="organization" maxLength={150} />
+        {t("Company name", "კომპანიის დასახელება")}
+        <input name="company" autoComplete="organization" maxLength={150} />
       </label>
       <label className="wide">
         {t("Email", "ელფოსტა")} *
@@ -179,10 +195,10 @@ export default function Inquiry({ lang, compact = false, siteKey, contactEmail }
         <input name="companyWebsite" type="url" autoComplete="url" maxLength={500} placeholder="https://" />
       </label>}
       <label className={compact ? "wide" : undefined}>
-        {compact ? t("Area of interest", "დაინტერესების მიმართულება") : t("Service", "სერვისი")} *
-        <select name="service" ref={select} defaultValue="" required>
-          <option value="" disabled>
-            {t("Select a service", "აირჩიეთ სერვისი")}
+        {compact ? t("Area of interest", "დაინტერესების მიმართულება") : t("Service", "სერვისი")}
+        <select name="service" ref={select} defaultValue="">
+          <option value="">
+            {t("Not decided yet", "ჯერ არ გადამიწყვეტია")}
           </option>
           {services.map((s) => (
             <option key={s.id} value={s.id}>
@@ -223,11 +239,11 @@ export default function Inquiry({ lang, compact = false, siteKey, contactEmail }
           required
           name="description"
           rows={4}
-          minLength={20}
+          minLength={minDescriptionLength}
           maxLength={4000}
           placeholder={t(
-            "What would you like to build? (20 characters minimum)",
-            "რის შექმნას გეგმავთ? (მინიმუმ 20 სიმბოლო)",
+            "What would you like to improve?",
+            "რის გაუმჯობესებას გეგმავთ?",
           )}
         />
       </label>
@@ -235,12 +251,12 @@ export default function Inquiry({ lang, compact = false, siteKey, contactEmail }
         Website
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
-      {siteKey && <ContactVerification siteKey={siteKey} lang={lang} />}
-      <p className="privacy-note wide">
+      {sendingEnabled && siteKey && <ContactVerification siteKey={siteKey} lang={lang} />}
+      {sendingEnabled && <p className="privacy-note wide">
         {t("Your details are sent through our email provider so we can reply.", "თქვენი მონაცემები საპასუხო კომუნიკაციისთვის ელფოსტის სერვისით იგზავნება.")}
-      </p>
+      </p>}
       <div className="form-bottom wide">
-        <button
+        {sendingEnabled && <button
           className="btn primary"
           disabled={status === "sending"}
           type="submit"
@@ -249,14 +265,19 @@ export default function Inquiry({ lang, compact = false, siteKey, contactEmail }
             ? messages.sending
             : t("Send inquiry", "განაცხადის გაგზავნა")}{" "}
           <span aria-hidden="true">+</span>
-        </button>
+        </button>}
+        {!sendingEnabled && offerEmail && (
+          <button className="btn primary" type="submit">
+            {t("Open inquiry in email app", "განაცხადის ელფოსტაში გახსნა")}
+          </button>
+        )}
         <button className="btn brief-download" type="button" onClick={event => {
           const form = event.currentTarget.form;
           if (form) downloadBrief(form);
         }}>{t("Download brief", "განაცხადის ჩამოტვირთვა")}</button>
         <small>{t("* Required fields", "* აუცილებელი ველები")}</small>
       </div>
-      {contactEmail && ["unconfigured", "emailLong"].includes(status) && (
+      {offerEmail && (sendingEnabled || status === "emailLong") && (
         <div className="form-bottom wide">
           {status === "emailLong" ? (
             <a className="btn brief-download" href={"mailto:" + contactEmail}>

@@ -22,3 +22,15 @@ export const contact = {
   phone: publicPhone(process.env.CONTACT_PHONE),
   verificationSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined,
 };
+
+export function readInquiryDelivery() {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.INQUIRY_FROM?.trim();
+  const recipient = process.env.INQUIRY_TO?.trim() || contact.email;
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+  if (!apiKey || !from || !recipient) return undefined;
+  if (Boolean(secret) !== Boolean(siteKey)) return undefined;
+  if (process.env.CONTACT_DEPLOYMENT === "netlify" && !secret) return undefined;
+  return { apiKey, from, recipient, secret };
+}

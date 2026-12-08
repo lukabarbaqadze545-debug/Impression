@@ -560,7 +560,7 @@ h2 em,
   display: block;
   min-width: 0;
 }
-.work-card:nth-child(2) {
+.work-item:nth-child(2) {
   margin-top: 68px;
 }
 .art-frame {
@@ -570,7 +570,7 @@ h2 em,
   background: #282923;
   border-radius: 5px;
 }
-.work-card:nth-child(2) .art-frame {
+.work-item:nth-child(2) .art-frame {
   aspect-ratio: 1.83;
 }
 .work-desc {
@@ -610,6 +610,20 @@ h2 em,
   color: #54594e;
   font-size: 0.98rem;
 }
+.work-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: #175fca;
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.work-live:hover { color: #103c85; }
+.case-live { margin-top: 22px; }
 .service-section .section-pad {
   padding-top: 0;
 }
@@ -919,6 +933,14 @@ h2 em,
 .form-message:empty {
   display: none;
 }
+.delivery-note {
+  padding: 12px 14px;
+  border-inline-start: 2px solid #175fca;
+  background: #dce9fb;
+  color: #17365e;
+  font-size: .9rem;
+  line-height: 1.55;
+}
 footer {
   border-top: 1px solid var(--rule);
 }
@@ -1157,11 +1179,11 @@ footer {
     grid-template-columns: 1fr;
     gap: 35px;
   }
-  .work-card:nth-child(2) {
+  .work-item:nth-child(2) {
     margin: 0;
   }
   .art-frame,
-  .work-card:nth-child(2) .art-frame {
+  .work-item:nth-child(2) .art-frame {
     aspect-ratio: 1.65;
   }
   .work-summary {
@@ -1464,6 +1486,24 @@ body:has(.studio-view[open]) { overflow: hidden; }
 .contact-page h1 em { font-style: normal; color: #175fca; }
 .contact-page .section-note { margin-top: 22px; }
 .contact-note { color: #405174; max-width: 36ch; margin-top: 16px; font-size: .9rem; }
+.inquiry-steps {
+  max-width: 32rem;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #a7b6ce;
+  color: #17365e;
+  font-size: .88rem;
+  line-height: 1.6;
+}
+.inquiry-steps h3 { font-size: .95rem; font-weight: 650; }
+.inquiry-steps ol {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-inline-start: 1.4em;
+  list-style: decimal;
+}
+.inquiry-steps li::marker { color: #175fca; }
 .contact-social { display: inline-block; margin-top: 18px; color: #175fca; text-decoration: underline; text-underline-offset: 4px; }
 .verification:empty { display: none; }
 .inquiry-form .privacy-note { font-size: .85rem; color: #425373; }

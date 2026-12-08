@@ -50,6 +50,7 @@ export function projectCopy(project: Project, lang: Lang) {
   return project === "georoute"
     ? {
         name: "GeoRoute",
+        liveUrl: "https://geo-route-2.vercel.app/",
         category: t("Travel technology", "სამოგზაურო ტექნოლოგიები"),
         title: t(
           "A journey, mapped intelligently.",
@@ -60,9 +61,9 @@ export function projectCopy(project: Project, lang: Lang) {
           "მოგზაურობის დაგეგმვის პლატფორმა, რომელიც ინტერაქტიულ რუკას, მრავალპუნქტიან მარშრუტებსა და AI ასისტენტს აერთიანებს.",
         ),
         chapters: [
-          [t("Destinations", "დანიშნულების ადგილები"), t("Bring your travel stops together in one itinerary.", "მოგზაურობის გაჩერებები ერთ მარშრუტში მოაქციეთ.")],
-          [t("Interactive map", "ინტერაქტიული რუკა"), t("Explore the route and see where each stop fits on the map.", "დაათვალიერეთ მარშრუტი და ნახეთ თითოეული გაჩერების მდებარეობა რუკაზე.")],
-          [t("Try the demo", "გამოსცადეთ დემო"), t("Open the route demo in The Lab to try changing the stops.", "ლაბორატორიის დემოში შეგიძლიათ მარშრუტის გაჩერებები შეცვალოთ.")],
+          [t("The challenge", "ამოცანა"), t("Planning a trip with several stops can mean switching between notes and maps.", "რამდენიმე გაჩერების დაგეგმვისას ხშირად ჩანაწერებსა და რუკას შორის გვიწევს გადართვა.")],
+          [t("What we built", "რა შევქმენით"), t("We brought multiple stops and an interactive map together in one planning interface.", "მარშრუტის გაჩერებები და ინტერაქტიული რუკა დაგეგმვის ერთ ინტერფეისში გავაერთიანეთ.")],
+          [t("What you can try", "რა შეგიძლიათ გამოცადოთ"), t("Open GeoRoute to plan a trip, or try adjusting the stops in the route builder in The Lab.", "გახსენით GeoRoute მოგზაურობის დასაგეგმად ან გამოცადეთ გაჩერებების შეცვლა ლაბორატორიის დემოში.")],
         ],
       }
     : {

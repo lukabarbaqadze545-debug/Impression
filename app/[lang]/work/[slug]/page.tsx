@@ -46,6 +46,11 @@ export default async function Case({ params }: Props) {
           <em>.</em>
         </h1>
         <p className="case-lead">{c.description}</p>
+        {c.liveUrl && (
+          <a className="btn primary case-live" href={c.liveUrl}>
+            {t("Open GeoRoute", "გახსენით GeoRoute")} <span aria-hidden="true">↗</span>
+          </a>
+        )}
         <ProjectPreview project={slug} lang={lang} />
       </div>
       <div className="light-section">
